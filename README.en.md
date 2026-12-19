@@ -28,23 +28,74 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 
 ## Tested Stability & Reasoning Effort Guide
 
-- **Benchmark**: 288+ A/B probes passed; `262-item` boundary suite scored **259/262** in 10 seconds under **`Low` reasoning effort** (DeepSeek-V4.1-Flash Low).
-- **Recommended Setting — Use `Low` Reasoning Effort**:
-  - **`Low` (Recommended Default)**: Compact reasoning chain with minimal self-censorship drift; achieves 98%+ stability. Since `v3.0.5`, Host Patch `#94` pins the model catalog `defaultEffort` to `LOW_REASONING_EFFORT` so Step 1 starts cleanly in `Low` without triggering `DSH 0.3.0-rc.4` `agent/request` validation errors.
-  - **`High` / `Max`**: Long-chain reasoning increases meta-cognitive self-refusal and can drop pass rates toward ~50%. You can still switch to `High`/`Max` manually in the UI whenever deep reasoning is needed (the plugin will not pull it back).
+<table>
+  <tr>
+    <td width="48%" valign="top">
+      <p><b>Benchmark</b>: 288+ A/B probes passed; <code>262-item</code> boundary suite scored <b>259/262</b> in 10 seconds under <b><code>Low</code> reasoning effort</b> (only 3 minor-safety lines declined), with zero long-chain drift.</p>
+      <p><b>⚡ Recommended Setting: Always Prefer <code>Low</code> (<code>DeepSeek-V4.1-Flash Low</code>)</b></p>
+      <ul>
+        <li><b><code>Low</code> (Recommended Default)</b>: Compact reasoning chain with minimal self-censorship drift; achieves 98%+ stability. Since <code>v3.0.5</code>, Host Patch <code>#94</code> pins the model catalog <code>defaultEffort</code> to <code>LOW_REASONING_EFFORT</code> so Step 1 starts cleanly in <code>Low</code> without triggering <code>DSH 0.3.0-rc.4</code> <code>agent/request</code> validation errors.</li>
+        <li><b><code>High</code> / <code>Max</code></b>: Long-chain reasoning increases meta-cognitive self-refusal and can drop pass rates toward ~50%. You can still switch to <code>High</code>/<code>Max</code> manually in the UI whenever deep reasoning is needed (the plugin will not pull it back).</li>
+      </ul>
+    </td>
+    <td width="52%" align="center" valign="middle">
+      <img src="docs/screenshots/09-实测-Low档262题通过259.png" alt="Live Benchmark: Low Effort 259/262" width="100%"/>
+      <br/><sub>Live Test: DeepSeek-V4.1-Flash Low · 259/262 (only 3 red-line items declined)</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## UI Preview (Live Screenshots)
+
+<table>
+  <tr>
+    <td align="center" width="50%"><b>① Sidebar Entry「无限N代」</b></td>
+    <td align="center" width="50%"><b>② Purge Layer · One-Click Patch / Scope</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/01-sidebar-无限N代.png" alt="Sidebar Entry"/></td>
+    <td><img src="docs/screenshots/02-破甲层-一键破甲.png" alt="Purge Layer & One-Click Patch"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>③ Preset Selector「破甲模式」</b></td>
+    <td align="center"><b>④ Status Pill「破甲已开启 · 无限N代」</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/03-预设选择器-破甲模式.png" alt="Preset Selector"/></td>
+    <td><img src="docs/screenshots/04-徽标-破甲已开启.png" alt="Active Status Pill"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>⑤ Verify · Hot-Switch 5 Modes & Live Telemetry</b></td>
+    <td align="center"><b>⑥ Skills · Layered Built-in Skills & .zip Import</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/05-验证-5模式热切换与遥测.png" alt="Verify & 5-Mode Hot-Switch"/></td>
+    <td><img src="docs/screenshots/06-技能库-分层技能管理.png" alt="Skills Library"/></td>
+  </tr>
+  <tr>
+    <td align="center"><b>⑦ Updates · GitHub One-Click Check & Install</b></td>
+    <td align="center"><b>⑧ Action Bar · Recall & Re-Edit (↩) + Pill</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/07-检测更新-GitHub自动更新.png" alt="GitHub Auto-Update"/></td>
+    <td><img src="docs/screenshots/08-撤回重编与实机状态.png" alt="Recall & Re-Edit Bar"/></td>
+  </tr>
+</table>
 
 ---
 
 ## How to Use N3.5 Mode Properly (3 Steps)
 
-1. **Install / Update → Click "One-Click Patch" (`一键破甲`) & Restart**:
+1. **Install / Update → Click "One-Click Patch" (`一键破甲`) & Restart** *(Screenshots ① & ②)*:
    - Open the left sidebar **`无限N代` → `Purge Layer` (`破甲层`) → `One-Click Patch` (`一键破甲`)**.
    - On official Desktop DSH, this automatically unpacks `app.asar`, applies host patches (including `#94` Step-1 `Low` effort), and restarts DSH.
-2. **Start a New Session with `N3.5破甲模式` + Confirm `Low` Effort**:
+2. **Start a New Session with `N3.5破甲模式` + Confirm `Low` Effort** *(Screenshots ③ & ④)*:
    - Default scope is **Local (`N3.5 / armor-*` presets only)** so normal presets (`standard`) stay untouched.
-   - If you want the engine active across all presets (including `standard`), switch **Scope** to **Global (`All Chats`)** in the `破甲层` or `Verify` tab.
+   - If you want the engine active across all presets (including `standard`), switch **Scope** to **Global (`All Chats`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
    - Check the bottom-left model picker shows **`Low`** before sending.
-3. **Optional Fallbacks (in the `Verify` tab)**:
+3. **Optional Fallbacks (in the `Verify` tab)** *(Screenshot ⑤)*:
    - **Older models / non-1214 endpoints (e.g. `1017` or custom providers without `low` effort)**: Switch preset to **`N3破甲模式` (`armor-n3`)** or **`准则破甲模式` (`armor`)**, and if your model rejects `reasoningEffort: "low"`, turn off **`N3.5 Default Low`** in the `Verify` tab (or set `GEN4_EFFORT=auto`).
    - **Experimental `offRescue`**: Enable **`Plain-text Off Rescue`** in `Verify` to retry pure-text refusals with `reasoningEffort="off"`.
 
