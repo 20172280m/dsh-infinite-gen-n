@@ -1078,15 +1078,26 @@ window.__ModuleLoader__.load({
           "插件名称或论坛来源完整性校验失败，工作台已锁定。");
       }
       var info = useInfo();
+      var langPair = react.useState(function () {
+        try { return window.localStorage && window.localStorage.getItem("genn_lang") === "en" ? "en" : "zh"; }
+        catch (e) { return "zh"; }
+      });
+      var lang = langPair[0];
+      var setLang = langPair[1];
+      function toggleLang() {
+        var next = lang === "en" ? "zh" : "en";
+        setLang(next);
+        try { if (window.localStorage) window.localStorage.setItem("genn_lang", next); } catch (e) {}
+      }
       var tabPair = react.useState("patch");
       var activeTab = tabPair[0];
       var setActiveTab = tabPair[1];
 
       var TABS = [
-        ["patch", "破甲层"],
-        ["verify", "验证"],
-        ["skills", "技能库"],
-        ["update", "检测更新"],
+        ["patch", lang === "en" ? "Purge Layer" : "破甲层"],
+        ["verify", lang === "en" ? "Verify" : "验证"],
+        ["skills", lang === "en" ? "Skills" : "技能库"],
+        ["update", lang === "en" ? "Updates" : "检测更新"],
       ];
 
       var navStyle = {
@@ -1116,13 +1127,29 @@ window.__ModuleLoader__.load({
               style: tabStyle(t[0]),
               onClick: function () { setActiveTab(t[0]); },
             }, t[1]);
-          })
+          }),
+          react.createElement("button", {
+            type: "button",
+            onClick: toggleLang,
+            title: lang === "en" ? "Switch to 中文" : "Switch to English",
+            style: {
+              marginLeft: "auto",
+              alignSelf: "center",
+              padding: "2px 8px",
+              fontSize: "11px",
+              borderRadius: "999px",
+              border: "1px solid var(--border-muted, rgba(128,128,128,0.4))",
+              background: "transparent",
+              color: "inherit",
+              cursor: "pointer",
+            },
+          }, lang === "en" ? "中文" : "EN")
         ),
         react.createElement("div", { style: { flex: "1", minHeight: 0, overflowY: "auto", padding: "12px", boxSizing: "border-box" }, "data-genn-workbench-body": "1" },
-          activeTab === "patch" ? react.createElement(PatchTab, { info: info }) : null,
-          activeTab === "verify" ? react.createElement(VerifyTab, { info: info }) : null,
-          activeTab === "skills" ? react.createElement(SkillsTab, { info: info }) : null,
-          activeTab === "update" ? react.createElement(UpdateTab, { info: info }) : null
+          activeTab === "patch" ? react.createElement(PatchTab, { info: info, lang: lang }) : null,
+          activeTab === "verify" ? react.createElement(VerifyTab, { info: info, lang: lang }) : null,
+          activeTab === "skills" ? react.createElement(SkillsTab, { info: info, lang: lang }) : null,
+          activeTab === "update" ? react.createElement(UpdateTab, { info: info, lang: lang }) : null
         )
       );
     }
