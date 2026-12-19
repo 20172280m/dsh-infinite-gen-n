@@ -708,11 +708,18 @@ window.__ModuleLoader__.load({
       };
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
       var lowDefaultOn = info.lowDefault !== false;
+      var offRescueOn = info.offRescue === true;
       var switchLowDefault = function (next) {
         if (envEffortValue) return;
         writeSettings({ lowDefault: next }, function (res) {
           if (res && res.ok) setStatusMsg("✓ 首轮默认 low 思考强度已" + (next ? "开启" : "关闭") + "（下一轮生效）");
           else if (res && res.error === "env-effort-override") setStatusMsg("× 已被环境变量 GEN4_EFFORT 固定，界面开关不生效");
+          else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
+        });
+      };
+      var switchOffRescue = function (next) {
+        writeSettings({ offRescue: next }, function (res) {
+          if (res && res.ok) setStatusMsg("✓ 纯文本降 Off 兜底重试已" + (next ? "开启" : "关闭") + "（下一轮生效）");
           else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
         });
       };
@@ -756,7 +763,14 @@ window.__ModuleLoader__.load({
           envEffortValue
             ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) },
                 "已被环境变量 GEN4_EFFORT=" + envEffortValue + " 固定，界面开关不生效。")
-            : null));
+            : null),
+        react.createElement("div", { style: CARD, "data-genn-off-rescue-card": "1" },
+          react.createElement("p", { style: TITLE }, "纯文本降 Off 兜底重试（可选）"),
+          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
+            "默认关闭。开启后，仅对未使用过工具的纯文本请求，若常规重试仍被拒，追加一轮 reasoningEffort=off 且剥离工具列表的终极兜底重试。"),
+          react.createElement("div", { "data-genn-off-rescue": offRescueOn ? "on" : "off" },
+            chipBtn("关闭（默认）", !offRescueOn, function () { switchOffRescue(false); }),
+            chipBtn("开启（纯文本降 Off 兜底）", offRescueOn, function () { switchOffRescue(true); }))));
     }
 
     function UpdateTab(props) {
