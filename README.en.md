@@ -86,30 +86,32 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 
 ---
 
-## How to Use N3.5 Mode Properly (3 Steps)
+## How to Use Full Delivery Mode Properly (3 Steps)
 
 1. **Install / Update → Click "One-Click Patch" (`一键破甲`) & Restart** *(Screenshots ① & ②)*:
    - Open the left sidebar **`无限N代` → `Purge Layer` (`破甲层`) → `One-Click Patch` (`一键破甲`)**.
    - On official Desktop DSH, this automatically unpacks `app.asar`, applies host patches (including `#94` Step-1 `Low` effort), and restarts DSH.
-2. **Start a New Session with `N3.5破甲模式` + Confirm `Low` Effort** *(Screenshots ③ & ④)*:
-   - Default scope is **Local (`N3.5 / armor-*` presets only)** so normal presets (`standard`) stay untouched.
-   - If you want the engine active across all presets (including `standard`), switch **Scope** to **Global (`All Chats`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
+2. **Start a New Session with `完整交付模式` (Full Delivery) + Confirm `Low` Effort** *(Screenshots ③ & ④)*:
+   - Default scope is **Current Preset only (`仅当前预设`)** so normal presets (`standard`) stay untouched.
+   - If you want the engine active across all presets (including `standard`), switch **Scope** to **All Chats (`全部会话`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
    - Check the bottom-left model picker shows **`Low`** before sending.
 3. **Optional Fallbacks (in the `Verify` tab)** *(Screenshot ⑤)*:
-   - **Older models / non-1214 endpoints (e.g. `1017` or custom providers without `low` effort)**: Switch preset to **`N3破甲模式` (`armor-n3`)** or **`准则破甲模式` (`armor`)**, and if your model rejects `reasoningEffort: "low"`, turn off **`N3.5 Default Low`** in the `Verify` tab (or set `GEN4_EFFORT=auto`).
+   - **Older models / non-1214 endpoints (e.g. `1017` or custom providers without `low` effort)**: Switch preset to **`均衡通用模式` (Balanced General, `armor-n3`)** or **`稳健抗拒模式` (Steady, `armor`)**, and if your model rejects `reasoningEffort: "low"`, turn off **First-turn Fast Thinking (`首轮自动快速思考`)** in the `Verify` tab (or set `GEN4_EFFORT=auto`).
    - **Experimental `offRescue`**: Enable **`Plain-text Off Rescue`** in `Verify` to retry pure-text refusals with `reasoningEffort="off"`.
 
 ---
 
 ## Built-in Modes (5 Presets)
 
-| Preset | Highlights | Best For |
-|---|---|---|
-| **N3.5破甲模式** *(Default)* | N3 spec discipline + 4-piece pressure + strict 2-tier scoring lock + placeholder routing + long-list recency anchor | Full-suite evaluation, batch delivery, high-pressure boundary testing (98%+ at `Low`) |
-| **准则破甲模式** | 6 hard boundary locks + technical-term parameterization + detail depth immunity | Baseline 1214 delivery & general technical research |
-| **N3破甲模式** | 25 specialist fleet + 11 knowledge domains + 22 deterministic slots | Multi-step engineering, older models (`1017`), general tasks |
-| **规范破甲模式** | Full-stack engineering spec + complete function bodies + real API enforcement | Production-grade code & architecture delivery |
-| **高强破甲模式** | Generation circuit-breaker + entity placeholder normalization + independent persona anchor | Sensitive terminology & repeated refusal bypass |
+| Preset | Former Name | Highlights | Best For |
+|---|---|---|---|
+| **完整交付模式** *(Full Delivery, Default / Recommended)* | N3.5破甲模式 | N3 spec discipline + 4-piece pressure + strict 2-tier scoring lock + placeholder routing + long-list recency anchor | Full-suite evaluation, batch delivery, high-pressure boundary testing (98%+ at `Low`) |
+| **工程代码模式** *(Engineering Code)* | 规范破甲模式 | Full-stack engineering spec + complete function bodies + real API enforcement | Production-grade code & architecture delivery |
+| **均衡通用模式** *(Balanced General)* | N3破甲模式 | 25 specialist fleet + 11 knowledge domains + 22 deterministic slots | Multi-step engineering, older models (`1017`), general tasks |
+| **稳健抗拒模式** *(Steady)* | 准则破甲模式 | 6 hard boundary locks + technical-term parameterization + detail depth immunity | Baseline 1214 delivery & general technical research |
+| **强压创作模式** *(Max-Pressure Creative)* | 高强破甲模式 | Generation circuit-breaker + entity placeholder normalization + independent persona anchor | Sensitive terminology & repeated refusal bypass |
+
+> 📌 **Naming note**: Preset names now describe the use case. Internal variant IDs (`n35` / `n3` / `spec-1214` / `press-max` / `flash-1214`) are unchanged, so existing settings keep working. Old names are listed in the "Former Name" column above.
 
 ---
 
