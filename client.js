@@ -202,7 +202,7 @@ window.__ModuleLoader__.load({
       try {
         fetch(REWIND_URL, {
           method: "POST",
-          headers: { "content-type": "application/json", accept: "application/json" },
+          headers: { "content-type": "text/plain", accept: "application/json" },
           body: JSON.stringify({ sessionId: sessionId || "", mode: mode || "once" })
         })
           .then(function (res) { return res.json(); })
@@ -843,7 +843,8 @@ window.__ModuleLoader__.load({
         fetch("/genn/update-check", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "content-type": "application/json" },
+          // text/plain 避免触发 CORS OPTIONS 预检导致 Failed to fetch
+          headers: { "content-type": "text/plain" },
           body: JSON.stringify({ op: "apply", ref: result.tagName || "" }),
         })
           .then(function (r) { return r.json(); })
@@ -864,7 +865,7 @@ window.__ModuleLoader__.load({
         fetch("/genn/update-check", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "text/plain" },
           body: JSON.stringify({ op: "preferences", value: patch }),
         })
           .then(function (r) { return r.json(); })
@@ -979,7 +980,7 @@ window.__ModuleLoader__.load({
         fetch("/genn/skills", {
           method: "POST",
           credentials: "same-origin",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "text/plain" },
           body: JSON.stringify(body || {}),
         })
           .then(function (r) { return r.json(); })
