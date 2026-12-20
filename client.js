@@ -289,6 +289,9 @@ window.__ModuleLoader__.load({
       var notePair = react.useState("");
       var note = notePair[0];
       var setNote = notePair[1];
+      var healthPair = react.useState({ sealedDesktop: false, pendingPatches: null, variant: "" });
+      var health = healthPair[0];
+      var setHealth = healthPair[1];
       var lastVerdictRef = react.useRef(null);
       var flashUntilRef = react.useRef(0);
       var tickPair = react.useState(0);
@@ -310,6 +313,11 @@ window.__ModuleLoader__.load({
         var apply = function (data) {
           if (!alive || !data) return;
           if (typeof data.scope === "string") setScope(data.scope);
+          setHealth({
+            sealedDesktop: Boolean(data.sealedDesktop),
+            pendingPatches: typeof data.pendingPatches === "number" ? data.pendingPatches : null,
+            variant: typeof data.variant === "string" ? data.variant : "",
+          });
           if (data.envOverride) setNote("范围已被环境变量 GEN4_SCOPE 固定：" + data.envOverride);
         };
         readScope(apply);
@@ -328,12 +336,31 @@ window.__ModuleLoader__.load({
 
       var global = scope === "global";
       // armor-n35 等带数字后缀的档位也要出徽标：前缀匹配，别用穷举枚举。
-      var visible = preset === "armor" || /^armor(?:-|$)/.test(String(preset || "")) || global;
-      if (!visible) return null;
+      var isArmorPreset = preset === "armor" || /^armor(?:-|$)/.test(String(preset || ""));
+      var active = isArmorPreset || global;
+      var hostBroken = Boolean(health.sealedDesktop) || (typeof health.pendingPatches === "number" && health.pendingPatches > 0);
 
-      var text = global ? "破甲已开启 · 全部模式" : "破甲已开启 · 无限N代";
+      var text = "";
       var dotStyle = Object.assign({}, DOT_STYLE);
       var badgeStyle = Object.assign({}, BADGE_STYLE);
+
+      if (hostBroken) {
+        text = health.sealedDesktop
+          ? "宿主未解包（请到左侧「无限N代 → 破甲层」点一键破甲）"
+          : "宿主补丁待更新（请到左侧「无限N代 → 破甲层」点一键破甲）";
+        dotStyle.background = "#f97316";
+        badgeStyle.border = "1px solid rgba(249, 115, 22, 0.5)";
+        badgeStyle.background = "rgba(249, 115, 22, 0.12)";
+        badgeStyle.color = "#c2410c";
+      } else if (!active) {
+        text = "当前预设未开启破甲（点此开启全局 / 或切 N3.5）";
+        dotStyle.background = "#eab308";
+        badgeStyle.border = "1px solid rgba(234, 179, 8, 0.48)";
+        badgeStyle.background = "rgba(234, 179, 8, 0.12)";
+        badgeStyle.color = "#a16207";
+      } else {
+        text = global ? "破甲已开启 · 全部模式" : "破甲已开启 · 无限N代";
+      }
 
       if (note) text = note;
       if (busy) badgeStyle.opacity = "0.6";
@@ -358,9 +385,13 @@ window.__ModuleLoader__.load({
         });
       }
 
-      var title = (global
-        ? "现在：所有聊天都启用破甲（点一下改成只对破甲模式生效）"
-        : "现在：只有选了破甲模式的聊天启用（点一下改成所有聊天都启用）") +
+      var title = (hostBroken
+        ? "检测到宿主补丁未生效（可能是首次安装未点一键破甲，或官方客户端刚更新重置了 app.asar）；请打开左侧栏「无限N代 → 破甲层」点击「一键破甲」。"
+        : !active
+          ? "当前处于普通预设且范围为「仅破甲模式」，本会话不会注入破甲提示词；点击此徽标可一键切为「全部模式」，或在新建会话时选择「N3.5破甲模式」。"
+          : global
+            ? "现在：所有聊天都启用破甲（点一下改成只对破甲模式生效）"
+            : "现在：只有选了破甲模式的聊天启用（点一下改成所有聊天都启用）") +
         "\n\nAI技术交流论坛: " + FORUM_URL;
       if (!_brandIntact() || _h(title.slice(-FORUM_URL.length)) !== 3165607967) return null;
 

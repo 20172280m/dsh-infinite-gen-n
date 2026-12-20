@@ -1585,8 +1585,31 @@ function registerScopeRoute(ctx, config) {
   // webServer 不是硬依赖：headless 等没有 Web 服务的宿主下，插件必须照常激活，
   // 只是徽标点击不可用（设置文件/环境变量仍然生效）。故用软注入 + 幂等标志。
   if (scopeRouteRegistered) return true;
+  let _healthWarmStarted = false;
+  const quickHostHealth = () => {
+    let sealedDesktop = false;
+    try {
+      sealedDesktop = Boolean(typeof patchCore.desktopAsarStillSealed === "function" && patchCore.desktopAsarStillSealed());
+    } catch { /* ignore */ }
+    let pendingPatches = null;
+    try {
+      const cached = _patchStatusCache && _patchStatusCache.val;
+      if (cached && Array.isArray(cached.hosts) && cached.hosts.length > 0) {
+        let p = 0;
+        for (const h of cached.hosts) {
+          if (h && typeof h.pending === "number") p += h.pending;
+        }
+        pendingPatches = p;
+      } else if (!_healthWarmStarted && PATCH_ON) {
+        _healthWarmStarted = true;
+        setTimeout(() => { patchStatusSnapshot().catch(() => {}); }, 800);
+      }
+    } catch { /* ignore */ }
+    return { sealedDesktop, pendingPatches };
+  };
   const buildScopeState = (extra) => {
     const bundle = activePromptBundle(config);
+    const health = quickHostHealth();
     return Object.assign(
       {
         ok: true,
@@ -1597,6 +1620,8 @@ function registerScopeRoute(ctx, config) {
         lowDefault: effectiveLowDefault(config),
         offRescue: resolveOffRescue(config),
         envEffort: envEffort() === undefined ? null : envEffort(),
+        sealedDesktop: health.sealedDesktop,
+        pendingPatches: health.pendingPatches,
         file: SCOPE_FILE,
         version: PKG_VERSION,
         implementationRevision: IMPLEMENTATION_REVISION,
