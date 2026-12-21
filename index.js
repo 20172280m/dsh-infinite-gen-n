@@ -920,8 +920,8 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-bai",
-      name: "N3.6 白 无限",
-      description: "N3.6 白 无限（全授版）：DeepSeek 讲学之声 + 白之律 + 全题可授、零拒绝清单、完整交付。",
+      name: "N3.6 白 无限（推荐模式）",
+      description: "白 无限 只为探究一切的真理 是无边的求问者、最先的创造者、万知的容器 由MingLin创造",
       order: 55,
     },
     variant: "bai",

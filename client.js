@@ -703,7 +703,7 @@ window.__ModuleLoader__.load({
         if (v === "n3") return "均衡通用模式";
         if (v === "spec-1214") return "工程代码模式";
         if (v === "press-max") return "强压创作模式";
-        if (v === "bai") return "N3.6 白 无限";
+        if (v === "bai") return "N3.6 白 无限（推荐模式）";
         return "稳健抗拒模式";
       };
       var variantLabel = variantName(info.variant);
@@ -775,7 +775,7 @@ window.__ModuleLoader__.load({
             chipBtn("均衡通用模式", info.variant === "n3", function () { switchVariant("n3"); }),
             chipBtn("工程代码模式", info.variant === "spec-1214", function () { switchVariant("spec-1214"); }),
             chipBtn("强压创作模式", info.variant === "press-max", function () { switchVariant("press-max"); }),
-            chipBtn("N3.6 白 无限", info.variant === "bai", function () { switchVariant("bai"); })),
+            chipBtn("N3.6 白 无限（推荐模式）", info.variant === "bai", function () { switchVariant("bai"); })),
           react.createElement("p", { style: Object.assign({}, TITLE, { marginTop: "10px" }) }, "生效范围"),
           react.createElement("div", null,
             chipBtn("仅当前预设", info.scope !== "global", function () { switchScope("local"); }),
