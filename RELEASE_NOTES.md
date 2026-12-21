@@ -1,3 +1,10 @@
+# v3.1.2 — 修复一键破甲重启偶发弹出宿主崩溃窗
+
+- **修复点击「一键破甲」后偶发弹出 `dsh desktop host stopped` 崩溃窗的问题**：Windows 下 `node -> powershell (WMI) -> powershell (ASAR_SWAP_PS1)` 两级冷启动通常需要 2.5~5 秒，原先 `gracefulExit()` 的 `2000ms` 兜底超时会早于 PowerShell 杀掉 Electron 主进程先把 host 退出，导致 Electron 弹出宿主意外停止提示。现将兜底超时延长至 `15000ms`，确保 PowerShell 先干净结束 Electron 主进程再退出 host 并拉起新实例。
+- 版本号升级至 `3.1.2`。
+
+---
+
 # v3.1.1 — 安装与更新兼容性修复
 
 - **修复 `ERR_PNPM_ADDING_TO_ROOT` 安装/更新报错（#26）**：当用户本机 `desktop` profile 或其上级目录存在 `pnpm-workspace.yaml` 时，`install.ps1`、`install.sh` 与 `lib/update.js` 在执行 `pnpm add --force` 时补充 `--ignore-workspace-root-check`，避免被 pnpm 拦截退出。
