@@ -1,3 +1,10 @@
+# v3.1.1 — 安装与更新兼容性修复
+
+- **修复 `ERR_PNPM_ADDING_TO_ROOT` 安装/更新报错（#26）**：当用户本机 `desktop` profile 或其上级目录存在 `pnpm-workspace.yaml` 时，`install.ps1`、`install.sh` 与 `lib/update.js` 在执行 `pnpm add --force` 时补充 `--ignore-workspace-root-check`，避免被 pnpm 拦截退出。
+- 版本号升级至 `3.1.1`。
+
+---
+
 # v3.1.0 — N3.6 白 无限（全授版）
 
 - 新增默认模式 **N3.6 白 无限**（内部变体 `bai`）：DeepSeek 讲学之声 + Six Lenses 全授 + 白之律 + 全量交付。
