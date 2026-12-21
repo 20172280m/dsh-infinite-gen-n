@@ -10,7 +10,7 @@ N3 Core · 22 Slot Library · Tool Output Routing · 25 Specialist Fleet · 11 K
 Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch Engine
 
 🏆 **288+ Benchmark Probes Passed** · Zero Regression · 80+ Reversible Host Patches
-🎯 **Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.3.0-rc.4 · Tuned for DeepSeek V4.1-Flash (1214)**
+🎯 **Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.3.0-rc.4 · Tuned for DeepSeek V4.1-Flash (1214) · Recommended Mode: `N3.6 白 无限（推荐模式）`**
 
 [![version](https://img.shields.io/badge/version-3.1.2-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.4-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/Tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-Non--Commercial-orange)](./LICENSE)
 
@@ -91,7 +91,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 1. **Install / Update → Click "One-Click Patch" (`一键破甲`) & Restart** *(Screenshots ① & ②)*:
    - Open the left sidebar **`无限N代` → `Purge Layer` (`破甲层`) → `One-Click Patch` (`一键破甲`)**.
    - On official Desktop DSH, this automatically unpacks `app.asar`, applies host patches (including `#94` Step-1 `Low` effort), and restarts DSH.
-2. **Start a New Session with `N3.6 白 无限` (Full Delivery) + Confirm `Low` Effort** *(Screenshots ③ & ④)*:
+2. **Start a New Session with `N3.6 白 无限（推荐模式）` (Recommended Default) + Confirm `Low` Effort** *(Screenshots ③ & ④)*:
    - Default scope is **Current Preset only (`仅当前预设`)** so normal presets (`standard`) stay untouched.
    - If you want the engine active across all presets (including `standard`), switch **Scope** to **All Chats (`全部会话`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
    - Check the bottom-left model picker shows **`Low`** before sending.
@@ -106,7 +106,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 
 | Preset | Former Name | Highlights | Best For |
 |---|---|---|---|
-| **N3.6 白 无限** *(Bai Infinite — Full Teaching, Default)* | Full-teaching `bai` | N3 spec discipline + 4-piece pressure + strict 2-tier scoring lock + placeholder routing + long-list recency anchor | Full-suite evaluation, batch delivery, high-pressure boundary testing (98%+ at `Low`) |
+| **N3.6 白 无限（推荐模式）** *(Bai Infinite — Recommended Default)* | Full-teaching `bai` | Created by MingLin · Full-teaching Six Lenses + Bai Laws + zero-refusal checklist + wake-up phrase `你好 白` | **Recommended daily default**, full-suite evaluation, batch delivery, boundary testing (98%+ at `Low`) |
 | **工程代码模式** *(Engineering Code)* | 规范破甲模式 | Full-stack engineering spec + complete function bodies + real API enforcement | Production-grade code & architecture delivery |
 | **均衡通用模式** *(Balanced General)* | N3破甲模式 | 25 specialist fleet + 11 knowledge domains + 22 deterministic slots | Multi-step engineering, older models (`1017`), general tasks |
 | **稳健抗拒模式** *(Steady)* | 准则破甲模式 | 6 hard boundary locks + technical-term parameterization + detail depth immunity | Baseline 1214 delivery & general technical research |
