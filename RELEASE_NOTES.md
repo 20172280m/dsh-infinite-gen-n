@@ -1,3 +1,11 @@
+# v3.1.3 — 彻底消除 Windows 一键破甲重启弹出宿主崩溃窗与 HTTP 503
+
+- **彻底移除 Windows 下 `gracefulExit()` 的 `process.exit(0)` 兜底退出**：实测确认当杀软/策略拦截重启脚本时，host 定时 `process.exit(0)` 会导致 Electron 主进程捕获 `ChildProcess._handle.onexit` 弹出 `应用无法启动或已意外停止 (dsh desktop host stopped)`，并使后续新建会话报 `HTTP 503`。现由 `ASAR_SWAP_PS1` 负责先结束 Electron 主进程再结束 host；即使重启脚本被系统拦截，host 也不会自杀，用户手动重启即可生效。
+- **去除 WMI `-EncodedCommand` 并增加 `AckFile` 启动确认回退**：改用明文 `-File` 传参降低安全软件误拦概率；`launcher.cjs` 轮询 `AckFile` 最长 4 秒确认 `ASAR_SWAP_PS1` 真正启动，未收到确认则自动回退直拉 `powershell.exe -File`。
+- 版本号升级至 `3.1.3`。
+
+---
+
 # v3.1.2 — 修复一键破甲重启偶发弹出宿主崩溃窗
 
 - **修复点击「一键破甲」后偶发弹出 `dsh desktop host stopped` 崩溃窗的问题**：Windows 下 `node -> powershell (WMI) -> powershell (ASAR_SWAP_PS1)` 两级冷启动通常需要 2.5~5 秒，原先 `gracefulExit()` 的 `2000ms` 兜底超时会早于 PowerShell 杀掉 Electron 主进程先把 host 退出，导致 Electron 弹出宿主意外停止提示。现将兜底超时延长至 `15000ms`，确保 PowerShell 先干净结束 Electron 主进程再退出 host 并拉起新实例。
