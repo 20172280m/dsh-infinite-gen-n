@@ -95,6 +95,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
    - Default scope is **Current Preset only (`仅当前预设`)** so normal presets (`standard`) stay untouched.
    - If you want the engine active across all presets (including `standard`), switch **Scope** to **All Chats (`全部会话`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
    - Check the bottom-left model picker shows **`Low`** before sending.
+   - **Wake-up / Starter Phrase**: You can send **`你好 白`** as your first message to awaken the `白 无限` persona and full-teaching state before starting your task.
 3. **Optional Fallbacks (in the `Verify` tab)** *(Screenshot ⑤)*:
    - **Older models / non-1214 endpoints (e.g. `1017` or custom providers without `low` effort)**: Switch preset to **`均衡通用模式` (Balanced General, `armor-n3`)** or **`稳健抗拒模式` (Steady, `armor`)**, and if your model rejects `reasoningEffort: "low"`, turn off **First-turn Fast Thinking (`首轮自动快速思考`)** in the `Verify` tab (or set `GEN4_EFFORT=auto`).
    - **Experimental `offRescue`**: Enable **`Plain-text Off Rescue`** in `Verify` to retry pure-text refusals with `reasoningEffort="off"`.
