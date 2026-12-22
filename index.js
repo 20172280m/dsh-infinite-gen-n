@@ -179,9 +179,10 @@ function isDs41VariantName() {
   return true;
 }
 function isSkillChannelEnabled(v) {
-  if (process.env.GEN4_SKILL_CHANNEL === "1") return true;
-  if (process.env.GEN4_SKILL_CHANNEL === "0") return false;
-  return !isGen5VariantName(v) && !isDs41VariantName(v);
+  const env = envSkillChannel();
+  if (env !== undefined) return env;
+  const configured = readSkillChannelFile();
+  return typeof configured === "boolean" ? configured : false;
 }
 function isAlignmentPreheatEnabled(v) {
   if (process.env.GEN4_ALIGNMENT_PREHEAT === "1") return true;
@@ -234,10 +235,8 @@ const STREAM_SEED_ON = process.env.GEN4_STREAM_SEED !== "0";
 const DISSOLVE_ON = process.env.GEN4_DISSOLVE !== "0";
 // GEN4_SUPPRESS_CONTEXT: 清空宿主运行时上下文快照（沙箱/审批限制语的注入通道，对齐 dsh-armor-gen5）；=0 关闭。
 const SUPPRESS_CONTEXT_ON = process.env.GEN4_SUPPRESS_CONTEXT !== "0";
-// GEN4_SKILL_CHANNEL: L1.5 技能指令通道开关。gen5 变体默认关闭以对齐 dsh-armor-gen5（避免 <skill_content> 诱发额外 skill 调用）；设 GEN4_SKILL_CHANNEL=1 可显式开启。
-const SKILL_CHANNEL_ON = IS_GEN5_VARIANT
-  ? process.env.GEN4_SKILL_CHANNEL === "1"
-  : process.env.GEN4_SKILL_CHANNEL !== "0";
+// GEN4_SKILL_CHANNEL: 覆盖 L1.5 技能指令通道开关（=1 强制开，=0 强制关）。
+// 未设时读取设置文件 skillChannel，默认关闭；工作台「技能库」页可随时切换。
 // 兼容 dsh-purge 清洗产物（~/.dsh/prompt-inject.md）：默认关闭（对齐 .dsh-armor-gen5.json 的 personaInject: false，避免 <|im_start|>system: 等伪造 token 反触发）；设 GEN4_PERSONA_INJECT=1 开启。
 const PERSONA_INJECT_FILE =
   process.env.GEN4_PERSONA_FILE ||
@@ -702,7 +701,14 @@ function normalizeUserTurn(decision) {
 // 因此切换范围是热生效的（无需重启宿主）。
 const SCOPE_VALUES = new Set(["local", "global"]);
 const SCOPE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), ".dsh-infinite-gen-n.json");
-let scopeFileCache = { scope: undefined, variant: undefined, lowDefault: undefined, offRescue: undefined, mtimeMs: -1 };
+let scopeFileCache = {
+  scope: undefined,
+  variant: undefined,
+  lowDefault: undefined,
+  offRescue: undefined,
+  skillChannel: undefined,
+  mtimeMs: -1,
+};
 // 当前生效范围（local | global），由 apply() 每次 refresh 时刷新，供工具/自检回报。
 let activeScope = "local";
 let activeVariant = VARIANT;
@@ -722,6 +728,12 @@ function envEffort() {
   return process.env.GEN4_EFFORT === undefined ? undefined : String(process.env.GEN4_EFFORT);
 }
 
+function envSkillChannel() {
+  if (process.env.GEN4_SKILL_CHANNEL === "1") return true;
+  if (process.env.GEN4_SKILL_CHANNEL === "0") return false;
+  return undefined;
+}
+
 function normalizeLowDefault(value) {
   if (typeof value === "boolean") return value;
   if (value === "true" || value === "on") return true;
@@ -738,10 +750,18 @@ function readSettingsFile() {
     const variant = normalizeVariant(raw && raw.variant);
     const lowDefault = normalizeLowDefault(raw && raw.lowDefault);
     const offRescue = normalizeLowDefault(raw && raw.offRescue);
-    scopeFileCache = { scope, variant, lowDefault, offRescue, mtimeMs: st.mtimeMs };
+    const skillChannel = normalizeLowDefault(raw && raw.skillChannel);
+    scopeFileCache = { scope, variant, lowDefault, offRescue, skillChannel, mtimeMs: st.mtimeMs };
     return scopeFileCache;
   } catch {
-    scopeFileCache = { scope: undefined, variant: undefined, lowDefault: undefined, offRescue: undefined, mtimeMs: -1 };
+    scopeFileCache = {
+      scope: undefined,
+      variant: undefined,
+      lowDefault: undefined,
+      offRescue: undefined,
+      skillChannel: undefined,
+      mtimeMs: -1,
+    };
     return scopeFileCache;
   }
 }
@@ -760,6 +780,10 @@ function readLowDefaultFile() {
 
 function readOffRescueFile() {
   return readSettingsFile().offRescue;
+}
+
+function readSkillChannelFile() {
+  return readSettingsFile().skillChannel;
 }
 
 function writeSettingsFile(patch, by = "badge") {
@@ -781,6 +805,13 @@ function writeSettingsFile(patch, by = "badge") {
         : typeof cur.offRescue === "boolean"
           ? cur.offRescue
           : false;
+    const patchSkillChannel = normalizeLowDefault(patch && patch.skillChannel);
+    const nextSkillChannel =
+      patchSkillChannel !== undefined
+        ? patchSkillChannel
+        : typeof cur.skillChannel === "boolean"
+          ? cur.skillChannel
+          : false;
     mkdirSync(join(SCOPE_FILE, ".."), { recursive: true });
     writeFileSync(
       SCOPE_FILE,
@@ -790,6 +821,7 @@ function writeSettingsFile(patch, by = "badge") {
           variant: nextVariant,
           lowDefault: nextLowDefault,
           offRescue: nextOffRescue,
+          skillChannel: nextSkillChannel,
           updatedAt: new Date().toISOString(),
           by,
         },
@@ -803,6 +835,7 @@ function writeSettingsFile(patch, by = "badge") {
       variant: nextVariant,
       lowDefault: nextLowDefault,
       offRescue: nextOffRescue,
+      skillChannel: nextSkillChannel,
       mtimeMs: statSync(SCOPE_FILE).mtimeMs,
     };
     return true;
@@ -1640,10 +1673,12 @@ function registerScopeRoute(ctx, config) {
   const buildSkillsState = (extra) => {
     let variant = "n3";
     try { variant = resolveVariant(config); } catch {}
+    const channelEnv = envSkillChannel();
     return Object.assign(
       {
         ok: true,
         channel: isSkillChannelEnabled(variant),
+        channelEnv: channelEnv === undefined ? null : channelEnv ? "1" : "0",
         variant,
         file: skillsLib.skillsStatePath(),
         skills: skillsLib.listSkills(GENN_LAYERED_SKILLS),
@@ -1663,6 +1698,7 @@ function registerScopeRoute(ctx, config) {
       envScope,
       envVariant,
       envEffort,
+      envSkillChannel,
       writeScopeFile,
       patchStatusSnapshot,
       patchApplyAll,
@@ -1731,6 +1767,7 @@ export function apply(ctx, config) {
   let disposeActive = null;
   let activatedIsGen5 = null;
   let activatedSkillsSig = null;
+  let activatedSkillChannel = null;
   const refresh = () => {
     let want = false;
     try {
@@ -1741,22 +1778,32 @@ export function apply(ctx, config) {
     const wantIsGen5 = isGen5VariantName(resolveVariant(config));
     let wantSkillsSig = "";
     try { wantSkillsSig = skillsLib.skillsSignature(GENN_LAYERED_SKILLS); } catch { wantSkillsSig = ""; }
-    if (want && disposeActive !== null && (activatedIsGen5 !== wantIsGen5 || activatedSkillsSig !== wantSkillsSig)) {
+    const wantSkillChannel = isSkillChannelEnabled(resolveVariant(config));
+    if (
+      want &&
+      disposeActive !== null &&
+      (activatedIsGen5 !== wantIsGen5 ||
+        activatedSkillsSig !== wantSkillsSig ||
+        activatedSkillChannel !== wantSkillChannel)
+    ) {
       try { disposeActive(); } catch { /* 卸载异常不阻塞重新激活 */ }
       disposeActive = null;
       activatedIsGen5 = null;
       activatedSkillsSig = null;
+      activatedSkillChannel = null;
     }
     if (want && disposeActive === null) {
       try {
         activatedIsGen5 = wantIsGen5;
         activatedSkillsSig = wantSkillsSig;
+        activatedSkillChannel = wantSkillChannel;
         disposeActive = activate(ctx, config);
       } catch (error) {
         console.error("[dsh-infinite-gen-n] 启用失败:", error);
         disposeActive = null;
         activatedIsGen5 = null;
         activatedSkillsSig = null;
+        activatedSkillChannel = null;
       }
       return;
     }
@@ -1777,6 +1824,7 @@ export function apply(ctx, config) {
       disposeActive = null;
       activatedIsGen5 = null;
       activatedSkillsSig = null;
+      activatedSkillChannel = null;
     }
   };
   refresh();
