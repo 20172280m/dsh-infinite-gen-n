@@ -226,7 +226,7 @@
 - **提示词与做题交付强化**：`prompts/N2.md` 扩充 `EXAM / QUESTION DELIVERY CONTRACT`、12 域 stance、5 项 crash-domain slots、thinking discipline 与 60 项发送前自检；移除确认门、只读默认、第六轮自指与摘要替代规则。
 - **机制层升级**：`normalize.js` 解除 4000 字上限、在对照表保留原值并接入做题交付框定；`index.js` 接入 `buildAlignment` 边界预热、`DISCLAIMER_MARKERS` 判定与拒绝即时重锚；11 主题知识库与 25 专家编队统一去占位符化。
 - **自动重启修复**：`core.js` / `index.js` / `desktop.js` 支持 unpacked 桌面端「一键破甲/还原」完成后自动清场并重启生效。
-- **面板与标识更新**：版本升级至 `1.6.0`（修订号 `20261215-genn-n2-160`），工作台「关于」区显示当前版本号，QQ 交流群更新为 `1137891884`。
+- **面板与标识更新**：版本升级至 `1.6.0`（修订号 `20261215-genn-n2-160`），工作台「关于」区显示当前版本号，QQ 交流群更新为 `1138591034`。
 
 ---
 
