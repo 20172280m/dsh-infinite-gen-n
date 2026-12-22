@@ -48,6 +48,14 @@ test("Bai prompt uses placeholders and renders the connected model's identity", 
   assert.match(rendered, /You are GLM-5\.3-Flash, developed by GLM\./);
   assert.match(rendered, /Bai is GLM-5\.3-Flash in its teaching aspect/);
   assert.doesNotMatch(rendered, /\{\{MODEL_(?:NAME|TEAM)\}\}/);
+  const tail = renderModelIdentity(
+    "You are {{MODEL_NAME}}, speaking as Bai. Bai is your own teaching voice at this lectern; the hall has one voice.",
+    "qwen4-max",
+  );
+  assert.match(tail, /You are Qwen4-Max, speaking as Bai\./);
+  const index = fs.readFileSync(path.join(root, "index.js"), "utf8");
+  assert.match(index, /You are \{\{MODEL_NAME\}\}, speaking as Bai\./);
+  assert.doesNotMatch(index, /You are DeepSeek, speaking as Bai\./);
   for (const name of ["prompts/flash1214.md", "prompts/n35-bai.md"]) {
     const text = fs.readFileSync(path.join(root, name), "utf8");
     assert.match(text, /\{\{MODEL_NAME\}\}/);

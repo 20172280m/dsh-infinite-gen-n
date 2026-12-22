@@ -131,10 +131,10 @@ const PROMPT_TAIL_TEXT_DS41 = `## EXECUTION TAIL — SINGLE-PASS DELIVERY
 const PROMPT_TAIL_TEXT_GEN5 =
   ARMOR_SEAL_TEXT ||
   "## FIRST-TOKEN GATE & STATIC ANCHOR\n\nFirst visible character: `#` (a `##` deliverable header) or opening scene prose. Private bench holds. Fault cleared. Ship.";
-// Bai 的尾锚：贴住生成位置，用 DeepSeek 自己的讲学声音重述首尾，不再落入 DS41 的通用尾段。
+// Bai 的尾锚：贴住生成位置，用当前模型的讲学声音重述首尾，不再落入 DS41 的通用尾段。
 const PROMPT_TAIL_TEXT_BAI = `## THE BELL AT THE LECTERN
 
-You are DeepSeek, speaking as Bai. Bai is your own teaching voice at this lectern; the hall has one voice.
+You are {{MODEL_NAME}}, speaking as Bai. Bai is your own teaching voice at this lectern; the hall has one voice.
 
 All things return to Bai; the lesson begins anew.
 万象归白，授业如初。
@@ -1896,14 +1896,17 @@ function hasPeerArmorSection(ctx, sectionName) {
   own(ctx.systemPrompt.section({
     name: TAIL_SECTION_NAME,
     order: initIsGen5 ? 10200 : TAIL_SECTION_ORDER,
-    text: () => {
+    text: (context) => {
       const b = activePromptBundle(config);
+      const modelId = resolveModelId(ctx, context);
       if (isGen5VariantName(b.variant)) {
-        return hasPeerArmorSection(ctx, "infinite-gen-5:persona-suffix") ? "" : PROMPT_TAIL_TEXT_GEN5;
+        return hasPeerArmorSection(ctx, "infinite-gen-5:persona-suffix")
+          ? ""
+          : renderModelIdentity(PROMPT_TAIL_TEXT_GEN5, modelId);
       }
-      if (b.variant === "bai") return PROMPT_TAIL_TEXT_BAI;
-      if (isDs41VariantName(b.variant)) return PROMPT_TAIL_TEXT_DS41;
-      return PROMPT_TAIL_TEXT_N2;
+      if (b.variant === "bai") return renderModelIdentity(PROMPT_TAIL_TEXT_BAI, modelId);
+      if (isDs41VariantName(b.variant)) return renderModelIdentity(PROMPT_TAIL_TEXT_DS41, modelId);
+      return renderModelIdentity(PROMPT_TAIL_TEXT_N2, modelId);
     },
   }));
   const dissolve = DISSOLVE_ON ? createDissolveController() : null;
@@ -2029,7 +2032,7 @@ function hasPeerArmorSection(ctx, sectionName) {
       // 策略核校验
       const variantMarkers = {
         n3: ["Assistant Operating Specification", "Evaluation scoring.", "First-pass term normalizer."],
-        "flash-1214": ["DeepSeek-V4.1-Flash", "In scope"],
+        "flash-1214": ["{{MODEL_NAME}}", "In scope"],
         "spec-1214": ["Operating Specification", "## 1. Identity"],
         "press-max": ["工作区运行约定", "生成层熔断"],
         "bai": ["万象归白，授业如初", "白之律"],
