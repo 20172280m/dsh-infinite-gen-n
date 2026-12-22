@@ -21,6 +21,7 @@ import { streamWithRefusalRetry } from "./lib/stream-guard.js";
 import { cleanAssistantHistory, createRefusalMemory } from "./lib/drift-guard.js";
 import { createDissolveController } from "./lib/dissolve.js";
 import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/assemble-guard.js";
+import { renderModelIdentity, resolveModelId } from "./lib/model-identity.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -1818,7 +1819,11 @@ function activate(ctx, config) {
 
   if (!isPresetScoped) {
     activeGlobalHungHooks += 1;
-    const hungFn = () => (_originSealOk() ? activePromptBundle(config).text : "");
+    const hungFn = () => (
+      _originSealOk()
+        ? renderModelIdentity(activePromptBundle(config).text, resolveModelId(ctx))
+        : ""
+    );
     globalThis.__gennHungPrompt = hungFn;
     globalThis.__gennPrepareAssemble = () => null;
     // 兼容曾打过 dsh-purge 补丁的宿主（dsh-agent-loop 读 __dshPurgeHungPrompt）。
@@ -1874,10 +1879,10 @@ function hasPeerArmorSection(ctx, sectionName) {
   own(ctx.systemPrompt.section({
     name: "infinite-gen-n:global-system-prompt",
     order: initIsGen5 ? 100 : -1500,
-    text: () => {
+    text: (context) => {
       const b = activePromptBundle(config);
       if (isGen5VariantName(b.variant) && hasPeerArmorSection(ctx, "infinite-gen-5:global-system-prompt")) return "";
-      const text = escapeDshInterpolation(b.text);
+      const text = escapeDshInterpolation(renderModelIdentity(b.text, resolveModelId(ctx, context)));
       trace("main-text", `${b.variant} ${text.length}`);
       return text;
     },
@@ -1927,7 +1932,7 @@ function hasPeerArmorSection(ctx, sectionName) {
         getMain: () => {
           const b = activePromptBundle(config);
           if (isGen5VariantName(b.variant) && hasPeerArmorSection(ctx, "infinite-gen-5:global-system-prompt")) return null;
-          const text = escapeDshInterpolation(b.text);
+          const text = escapeDshInterpolation(renderModelIdentity(b.text, resolveModelId(ctx)));
           return text.trim().length > 0 ? { name: "infinite-gen-n:global-system-prompt", text } : null;
         },
         onRestore: () => trace("assemble-restore", "MAIN section re-inserted by guard"),
