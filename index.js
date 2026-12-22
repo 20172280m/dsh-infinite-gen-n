@@ -2117,7 +2117,14 @@ function hasPeerArmorSection(ctx, sectionName) {
       const enabledLibSkills = skillsLib.enabledSkillNames(GENN_LAYERED_SKILLS);
       add("skill-channel", true, skillActiveNow ? `${GENN_SKILL_NAME} + ${enabledLibSkills.length} layered skills (L1.5)` : `auto-inject off · library enabled: ${enabledLibSkills.length ? enabledLibSkills.join(", ") : "none"}`);
       const amd = agentsMdStatus(typeof patchCore.findDshHome === "function" ? patchCore.findDshHome() : "");
-      add("agents-md", amd.exists && amd.managed, amd.exists ? (amd.managed ? amd.path : `${amd.path} (unmanaged)`) : `${amd.path} (missing)`);
+      const amdDetail = !amd.exists
+        ? `${amd.path} (missing)`
+        : !amd.managed
+          ? `${amd.path} (unmanaged)`
+          : amd.appManaged && !amd.gennManaged
+            ? `${amd.path} (app-managed)`
+            : amd.path;
+      add("agents-md", amd.exists && amd.managed, amdDetail);
       add("patch-layer", PATCH_ON ? "on" : "off", PATCH_ON ? "host-patch engine ported (infinite-gen-n core)" : "GEN4_PATCH=0");
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
       // ---- SEALED-ASAR 判据（只读；「已应用」≠「已生效」的三条硬判据之一）----
