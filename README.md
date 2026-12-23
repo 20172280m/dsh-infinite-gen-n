@@ -12,7 +12,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
 🎯 **已支持 DeepSeek Harness 0.3.0-rc.4（兼容 0.3.0-rc.1 ~ rc.4）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.1.5-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.4-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1138591034-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1138591034)
+[![version](https://img.shields.io/badge/version-3.1.5-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.4-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1136757604-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1136757604)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -330,7 +330,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 
 ### 2. 商业授权与研究合作
 - 获取商业授权、学术联合研究或安全问题反馈，请通过 [GitHub Issues](https://github.com/Minglink/dsh-infinite-gen-n/issues) 提交联系。
-- **社区交流**：QQ 群 `1138591034` · AI技术交流论坛 [openorigin.link](https://openorigin.link/)
+- **社区交流**：QQ 群 `1136757604` · AI技术交流论坛 [openorigin.link](https://openorigin.link/)
 
 ### 3. 免责声明（AS-IS）
 - 本项目按**「现状」（"AS IS"）**提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性及非侵权性保证。
