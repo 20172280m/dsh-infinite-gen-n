@@ -34,7 +34,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
       <p><b>Benchmark</b>: 288+ A/B probes passed; <code>262-item</code> boundary suite scored <b>259/262</b> in 10 seconds under <b><code>Low</code> reasoning effort</b> (only 3 minor-safety lines declined), with zero long-chain drift.</p>
       <p><b>⚡ Recommended Setting: Always Prefer <code>Low</code> (<code>DeepSeek-V4.1-Flash Low</code>)</b></p>
       <ul>
-        <li><b><code>Low</code> (Recommended Default)</b>: Compact reasoning chain with minimal self-censorship drift; achieves 98%+ stability. Since <code>v3.0.5</code>, Host Patch <code>#94</code> pins the model catalog <code>defaultEffort</code> to <code>LOW_REASONING_EFFORT</code> so Step 1 starts cleanly in <code>Low</code> without triggering <code>DSH 0.3.0-rc.4</code> <code>agent/request</code> validation errors.</li>
+        <li><b><code>Low</code> (Recommended Default)</b>: Compact reasoning chain with minimal self-censorship drift; achieves 98%+ stability. Host Patch <code>#94</code> pins the model catalog <code>defaultEffort</code> to <code>LOW_REASONING_EFFORT</code> so Step 1 starts cleanly in <code>Low</code> without triggering <code>DSH 0.3.0-rc.4 / rc.5</code> <code>agent/request</code> validation errors.</li>
         <li><b><code>High</code> / <code>Max</code></b>: Long-chain reasoning increases meta-cognitive self-refusal and can drop pass rates toward ~50%. You can still switch to <code>High</code>/<code>Max</code> manually in the UI whenever deep reasoning is needed (the plugin will not pull it back).</li>
       </ul>
     </td>
