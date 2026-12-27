@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
-  "version": "3.1.8",
-  "description": "DeepSeek Harness 破甲插件「无限N代」v3.1.8：合并 PR #48 修复 Windows DSH 0.4.0-alpha.1 → 0.4.0-alpha.2 官方更新 CWD 自锁（WinError 32）并加固安装器选择，同步更新 QQ 交流群号为 636681525。",
+  "version": "3.1.9",
+  "description": "DeepSeek Harness 破甲插件「无限N代」v3.1.9：合并 PR #50，提示词字节规范化稳住前缀缓存、修复 #28/#41/#46、新增宿主补丁 JS 语法门禁与整批回滚、fail-open 防变砖、独立恢复脚本与验证页即时响应。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -73,7 +73,7 @@
     "manifestVersion": 1,
     "id": "dsh-infinite-gen-n",
     "name": "无限N代",
-    "version": "3.1.8",
+    "version": "3.1.9",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
     "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队",
     "client": {

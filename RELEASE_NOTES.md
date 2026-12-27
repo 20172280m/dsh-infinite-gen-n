@@ -1,3 +1,20 @@
+# v3.1.9 — 提示词缓存稳定化、修复 #28/#41/#46、启动防变砖与界面体验升级
+
+- **合并 PR #50（`@wasd9191`）并顺手修正 `ASAR_SWAP_PS1` 重试强杀 PID 参数**：
+  - **提示词字节规范化（稳住前缀缓存）**：新增 `lib/prompt-canonical.js`，统一所有提示词与技能文本读取为无 BOM + LF；消除 Windows CRLF 打包导致的无意义「系统提示词更新」与未缓存 Token 损耗（零语义改动）。
+  - **修复 Issue #46**：`index.js` 中 T4 证据链确认语落盘 `role` 由非法 `"assistant"` 改为 `"user"`，解决会话重开报 `corrupt (message must have role "user")` 的损坏问题。
+  - **修复 Issue #41**：`lib/host-patch/continue-retry.js` 续跑消息 `source.kind` 统一为 `"plugin:dsh-infinite-gen-n"`，修复 `format v4 message requires a producer-owned source kind`。
+  - **修复 Issue #28（macOS `#47/#49/#57`）**：`lib/host-patch/core.js` 补全 `openai-responses-shared.js` 的 `instructionRole` 匹配规则，并扩展 `.pnpm` 与嵌套 `node_modules` 的 `pi-ai` 扫描路径。
+  - **启动防变砖三保险 + 独立救砖工具**：
+    - `core.js` 新增 `validateJavaScriptSyntax()`（`.mjs`/`.cjs` 双探针语法门禁），任一宿主 JS 文件补丁校验失败即**整批自动回滚**；多宿主按宿主隔离异常；
+    - `index.js` 与 `client.js` 入口 `apply()` 均增加 `fail-open` 兜底，插件自身异常绝不拖死 DSH 启动；
+    - 新增 `一键恢复DSH.bat` 与 `recover-dsh.ps1`，可在 DSH 无法启动时脱离宿主从 `app.asar.bak` 无损还原并保留会话与凭据。
+  - **Windows 重启加速**：移除废弃的同步 `cscript` 探测，`/genn/armor` 响应 `finish` 后立即交接重启；并修正 `ASAR_SWAP_PS1` 等待循环中 `$alive` PID 数组的 `Stop-Process -Id $p` 传参。
+  - **界面升级与「验证」页即时反馈**：工作台切换为宿主语义 Token + Apple HIG 风格 + 键盘无障碍支持；点击模式/范围/思考档/降 Off 按钮立即乐观更新选中态，不再干等 4 秒轮询（后端失败自动回滚）。
+- 版本号：`3.1.9`。
+
+---
+
 # v3.1.8 — 修复 Windows 官方更新 CWD 自锁（0.4.0-alpha.1 → alpha.2）并更新交流群
 
 - **合并 PR #48（`@wasd9191`）：彻底解除 Windows 官方更新接管的 CWD 自锁（WinError 32）并加固安装器选择**：
