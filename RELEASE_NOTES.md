@@ -1,3 +1,16 @@
+# v3.1.8 — 修复 Windows 官方更新 CWD 自锁（0.4.0-alpha.1 → alpha.2）并更新交流群
+
+- **合并 PR #48（`@wasd9191`）：彻底解除 Windows 官方更新接管的 CWD 自锁（WinError 32）并加固安装器选择**：
+  - `lib/host-patch/official-update.wscript`：在结束 DSH 进程与拉起官方安装器之前，先将 `wscript` 的 `CurrentDirectory` 切至用户 `TEMP` 目录（带路径安全校验与纯 ASCII 门禁），彻底解决 `0.4.0-alpha.1 → 0.4.0-alpha.2` 在清理全部进程后仍因安装目录被 CWD 占用而触发 `MoveFileExW` `WinError 32` 回滚的问题；对已安装用户无需重打宿主即在下一次官方更新生效。
+  - `lib/host-patch/core.js`：Patch `#45` 交接 `spawn("cmd.exe", ...)` 显式指定中性工作目录 `cwd: process.env.TEMP || "."`，并校验 `update-info.json` 的 `fileName`（禁止 `/`、`\`、`..`，必须以 `.exe` 结尾，异常时回退到缓存根目录 `installer.exe`）。
+  - 新增幂等迁移 Patch `#95`（`OFFICIAL_UPDATE_HANDOFF_NEUTRAL_CWD`），在老用户已打过 `#45` 的 `main.js` 上原地平滑升级文件名校验与中性 `cwd`，不重复注入函数。
+  - 新增 `test/official-update-cwd-hardening.test.mjs` 回归测试（覆盖 ASCII 门禁、CWD 切换顺序、新鲜安装 `#45` 与旧宿主 `#95` 迁移幂等性）。
+- **社区交流群更新**：同步更新文档、面板、日志与 `llms.txt` 中的 QQ 交流群号为 `636681525`。
+- **零提示词与预设改动**：主提示词（`N3.6 白 无限（推荐模式）` 等 5 档预设）、流式拦截器与思考强度策略均与 `v3.1.7` 保持一致。
+- 版本号：`3.1.8`。
+
+---
+
 # v3.1.7 — 取消锁定 Low 思考档、默认仅当前预设生效，并兼容 DeepSeek Harness 0.4.0-alpha.1
 
 - **全面取消默认锁定 / 强制切换 `Low` 思考档**：

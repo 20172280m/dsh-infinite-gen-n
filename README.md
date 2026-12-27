@@ -12,7 +12,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
 🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-alpha.1（全面兼容 0.3.0-rc.5 与 0.4.0）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.1.7-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
+[![version](https://img.shields.io/badge/version-3.1.8-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--alpha.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -57,7 +57,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
   </tr>
 </table>
 
-## 五大模式对比与选择推荐（v3.1.7 · 推荐使用 `N3.6 白 无限（推荐模式）`）
+## 五大模式对比与选择推荐（v3.1.8 · 推荐使用 `N3.6 白 无限（推荐模式）`）
 
 针对 **DeepSeek V4.1-Flash (1214)** 的最新对齐特性，内置 **5 个模式预设**（均统一搭载 `assemble-guard` 组装期身份剥离置顶、`<dsh_boost>` 尾部覆盖、`drift-guard` 历史退让清洗、`refusal-memory` 同域拒答自动升档、`stream-guard` 流式拒答降思考抢救、`cot-guard` 思考预算保护与 80+ 宿主清洗补丁），**日常与全量测试统一首选默认推荐模式 `N3.6 白 无限（推荐模式）`**：
 

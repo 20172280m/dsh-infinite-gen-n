@@ -394,7 +394,8 @@ test("legacy v3.1.6 settings file with global scope & lowDefault:true migrates c
     assert.equal(parsed.status, 200);
     assert.equal(parsed.scope.scope, "local");
     assert.equal(parsed.scope.lowDefault, false);
-    assert.equal(parsed.scope.version, "3.1.7");
+    const pkgVersion = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
+    assert.equal(parsed.scope.version, pkgVersion);
     assert.equal(parsed.cot.effort, "auto");
     assert.equal(parsed.cot.initialLow, false);
   } finally {
