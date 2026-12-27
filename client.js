@@ -556,14 +556,32 @@ window.__ModuleLoader__.load({
 
     function useInfo() {
       var pair = react.useState(null);
+      var mutationRef = react.useRef(0);
+      var lastMutationAtRef = react.useRef(0);
+      var patchInfo = function (next) {
+        mutationRef.current += 1;
+        lastMutationAtRef.current = Date.now();
+        pair[1](function (prev) {
+          var value = typeof next === "function" ? next(prev) : next;
+          return Object.assign({}, prev || {}, value || {});
+        });
+      };
       react.useEffect(function () {
         var alive = true;
-        var read = function () { readScope(function (d) { if (alive && d) pair[1](d); }); };
+        var read = function () {
+          // Skip polling while a click's optimistic state is still settling; next tick will sync.
+          if (Date.now() - lastMutationAtRef.current < 1500) return;
+          var startedAt = mutationRef.current;
+          readScope(function (d) {
+            // A poll started before an optimistic click must not overwrite the newer local state.
+            if (alive && d && mutationRef.current === startedAt) pair[1](d);
+          });
+        };
         read();
         var t = setInterval(read, POLL_MS);
         return function () { alive = false; clearInterval(t); };
       }, []);
-      return pair[0];
+      return [pair[0], patchInfo];
     }
 
     var CARD = "genn-card";
@@ -789,6 +807,7 @@ window.__ModuleLoader__.load({
         return "稳健抗拒模式";
       };
       var variantLabel = variantName(info.variant);
+      var setInfo = typeof props.onInfo === "function" ? props.onInfo : function () {};
       var chipBtn = function (label, active, onClick) {
         return react.createElement("button", {
           type: "button",
@@ -798,15 +817,19 @@ window.__ModuleLoader__.load({
         }, label);
       };
       var switchVariant = function (v) {
+        var previous = info.variant;
+        setInfo({ variant: v });
         writeSettings({ variant: v }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 已切换到 " + variantName(v) + "（下一轮自动生效）");
-          else setStatusMsg("× 切换失败: " + ((res && res.error) || "未知"));
+          if (res && res.ok) { setInfo(res); setStatusMsg("✓ 已切换到 " + variantName(v) + "（下一轮自动生效）"); }
+          else { setInfo({ variant: previous }); setStatusMsg("× 切换失败: " + ((res && res.error) || "未知")); }
         });
       };
       var switchScope = function (s) {
+        var previous = info.scope;
+        setInfo({ scope: s });
         writeSettings({ scope: s }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 生效范围已切换为 " + (s === "global" ? "全部会话" : "仅当前预设"));
-          else setStatusMsg("× 切换失败: " + ((res && res.error) || "未知"));
+          if (res && res.ok) { setInfo(res); setStatusMsg("✓ 生效范围已切换为 " + (s === "global" ? "全部会话" : "仅当前预设")); }
+          else { setInfo({ scope: previous }); setStatusMsg("× 切换失败: " + ((res && res.error) || "未知")); }
         });
       };
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
@@ -814,16 +837,20 @@ window.__ModuleLoader__.load({
       var offRescueOn = info.offRescue === true;
       var switchLowDefault = function (next) {
         if (envEffortValue) return;
+        var previous = info.lowDefault;
+        setInfo({ lowDefault: next });
         writeSettings({ lowDefault: next }, function (res) {
-          if (res && res.ok) setStatusMsg(next ? "✓ 已开启首轮自动切 Low（下一轮生效）" : "✓ 已切换为用户自选思考档（不再自动改档；最佳效果推荐手选 Low）");
-          else if (res && res.error === "env-effort-override") setStatusMsg("× 已被环境变量 GEN4_EFFORT 固定，界面开关不生效");
-          else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
+          if (res && res.ok) { setInfo(res); setStatusMsg(next ? "✓ 已开启首轮自动切 Low（下一轮生效）" : "✓ 已切换为用户自选思考档（不再自动改档；最佳效果推荐手选 Low）"); }
+          else if (res && res.error === "env-effort-override") { setInfo({ lowDefault: previous }); setStatusMsg("× 已被环境变量 GEN4_EFFORT 固定，界面开关不生效"); }
+          else { setInfo({ lowDefault: previous }); setStatusMsg("× 修改失败: " + ((res && res.error) || "未知")); }
         });
       };
       var switchOffRescue = function (next) {
+        var previous = info.offRescue;
+        setInfo({ offRescue: next });
         writeSettings({ offRescue: next }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ 纯文本降 Off 兜底重试已" + (next ? "开启" : "关闭") + "（下一轮生效）");
-          else setStatusMsg("× 修改失败: " + ((res && res.error) || "未知"));
+          if (res && res.ok) { setInfo(res); setStatusMsg("✓ 纯文本降 Off 兜底重试已" + (next ? "开启" : "关闭") + "（下一轮生效）"); }
+          else { setInfo({ offRescue: previous }); setStatusMsg("× 修改失败: " + ((res && res.error) || "未知")); }
         });
       };
       return react.createElement("div", null,
@@ -1177,7 +1204,9 @@ window.__ModuleLoader__.load({
         return react.createElement("div", { className: "genn-lock-note", role: "alert" },
           "插件名称或论坛来源完整性校验失败，工作台已锁定。");
       }
-      var info = useInfo();
+      var infoPair = useInfo();
+      var info = infoPair[0];
+      var setInfo = infoPair[1];
       var langPair = react.useState(function () {
         try { return window.localStorage && window.localStorage.getItem("genn_lang") === "en" ? "en" : "zh"; }
         catch (e) { return "zh"; }
@@ -1243,7 +1272,7 @@ window.__ModuleLoader__.load({
         ),
         react.createElement("div", { className: "genn-body", "data-genn-workbench-body": "1" },
           activeTab === "patch" ? react.createElement(PatchTab, { info: info, lang: lang }) : null,
-          activeTab === "verify" ? react.createElement(VerifyTab, { info: info, lang: lang }) : null,
+          activeTab === "verify" ? react.createElement(VerifyTab, { info: info, lang: lang, onInfo: setInfo }) : null,
           activeTab === "skills" ? react.createElement(SkillsTab, { info: info, lang: lang }) : null,
           activeTab === "update" ? react.createElement(UpdateTab, { info: info, lang: lang }) : null
         )
