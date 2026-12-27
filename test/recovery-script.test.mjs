@@ -35,6 +35,10 @@ function makeFixture() {
 function runRecovery(args, { hideRunning = false } = {}) {
   // The test host itself is running inside DSH; the child PowerShell session masks only the
   // running-process check so the recovery transaction can be exercised on a temp fixture.
+  const installAt = args.indexOf("-InstallDir");
+  const homeAt = args.indexOf("-DshHome");
+  assert.ok(installAt >= 0 && args[installAt + 1] && args[installAt + 1].startsWith(os.tmpdir()), "test must pass a temp -InstallDir");
+  assert.ok(homeAt >= 0 && args[homeAt + 1] && args[homeAt + 1].startsWith(os.tmpdir()), "test must pass a temp -DshHome");
   const rendered = args.map((a) => (String(a).startsWith("-") ? String(a) : quote(a))).join(" ");
   const call = `& ${quote(script)} ${rendered}`;
   const command = hideRunning ? `function Get-Process { @() }; ${call}` : call;

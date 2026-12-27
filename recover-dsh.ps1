@@ -24,6 +24,8 @@ param(
 $ErrorActionPreference = "Stop"
 $Plugin = "dsh-infinite-gen-n"
 $Stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+# Release the plugin directory as CWD before it is moved into plugin-backups.
+try { Set-Location -LiteralPath ([System.IO.Path]::GetTempPath()) } catch {}
 
 function Step([string]$m) { Write-Host ""; Write-Host "==> $m" -ForegroundColor Cyan }
 function Ok([string]$m) { Write-Host "    [OK] $m" -ForegroundColor Green }
