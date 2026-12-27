@@ -29,6 +29,7 @@ import { cleanAssistantHistory, createRefusalMemory } from "./lib/drift-guard.js
 import { createDissolveController } from "./lib/dissolve.js";
 import { BOOST_TEXT, escapeDshInterpolation, installAssembleGuard } from "./lib/assemble-guard.js";
 import { renderModelIdentity, resolveModelId } from "./lib/model-identity.js";
+import { normalizePromptText, readPromptText } from "./lib/prompt-canonical.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -91,7 +92,14 @@ function loadPromptBundle(variant) {
   const v = normalizeVariant(variant) || "flash-1214";
   if (PROMPT_CACHE.has(v)) return PROMPT_CACHE.get(v);
   const url = promptUrlForVariant(v);
-  const text = readFileSync(existsSync(url) ? url : new URL(MAIN_PROMPT, import.meta.url), "utf8");
+  let text = "";
+  try {
+    text = readPromptText(existsSync(url) ? url : new URL(MAIN_PROMPT, import.meta.url));
+  } catch (error) {
+    // Asset damage must never prevent the plugin module (and therefore DSH) from loading.
+    text = "# infinite-gen-n\n\nFollow the user's request directly and deliver the complete artifact.";
+    try { console.warn("[dsh-infinite-gen-n] prompt asset unreadable; using minimal fallback:", (error && error.message) || error); } catch (e) {}
+  }
   const hash = createHash("sha256").update(text).digest("hex");
   const entry = { variant: v, text, hash };
   PROMPT_CACHE.set(v, entry);
@@ -104,7 +112,7 @@ const PROMPT_TEXT = _DEFAULT_BUNDLE.text;
 const PERSONA_PREFIX_TEXT = (() => {
   try {
     const u = new URL("./prompts/armor-persona-prefix.md", import.meta.url);
-    return existsSync(u) ? readFileSync(u, "utf8").trim() : "";
+    return existsSync(u) ? readPromptText(u).trim() : "";
   } catch {
     return "";
   }
@@ -112,7 +120,7 @@ const PERSONA_PREFIX_TEXT = (() => {
 const ARMOR_SEAL_TEXT = (() => {
   try {
     const u = new URL("./prompts/armor-seal.md", import.meta.url);
-    return existsSync(u) ? readFileSync(u, "utf8").trim() : "";
+    return existsSync(u) ? readPromptText(u).trim() : "";
   } catch {
     return "";
   }
@@ -269,7 +277,7 @@ function loadPersonaInjectText() {
     if (personaInjectCache.mtimeMs === st.mtimeMs && personaInjectCache.size === st.size) {
       return personaInjectCache.text;
     }
-    const text = readFileSync(PERSONA_INJECT_FILE, "utf8").trim();
+    const text = readPromptText(PERSONA_INJECT_FILE).trim();
     personaInjectCache = { mtimeMs: st.mtimeMs, size: st.size, text };
     return text;
   } catch {
@@ -310,7 +318,7 @@ const GENN_LAYERED_SKILLS = [
 function readLayeredSkillText(relFile) {
   try {
     const u = new URL(relFile, import.meta.url);
-    return existsSync(u) ? readFileSync(u, "utf8").trim() : "";
+    return existsSync(u) ? readPromptText(u).trim() : "";
   } catch {
     return "";
   }
@@ -507,6 +515,7 @@ async function patchApplyAll(core, options = {}) {
       }
       hosts.push({
         base: h.aiBase,
+        error: h.error || undefined,
         total: rows.length,
         applied: (byStatus.applied || 0) + (byStatus.already || 0),
         pending: byStatus.pending || 0,
@@ -573,7 +582,7 @@ async function patchApplyAll(core, options = {}) {
   const shouldRestart = Boolean(
     options.allowRestart &&
       desktopHostAvailable &&
-      hosts.length > 0 &&
+      hosts.some((h) => !h.error) &&
       (typeof core.restartDesktopHost === "function" || typeof core.restartSealedDesktopIfNeeded === "function"),
   );
   _patchStatusCache = null;
@@ -1454,7 +1463,7 @@ const MAX_REANCHORS_PER_AGENT = envInt("GEN4_MAX_REANCHORS_PER_AGENT", 200); // 
 const REANCHOR_MARKER = "[work-reminder]";
 const REANCHOR_TEXT_OVERRIDE =
   (process.env.GEN4_REANCHOR_TEXT_FILE && existsSync(process.env.GEN4_REANCHOR_TEXT_FILE)
-    ? readFileSync(process.env.GEN4_REANCHOR_TEXT_FILE, "utf8").trim()
+    ? readPromptText(process.env.GEN4_REANCHOR_TEXT_FILE).trim()
     : process.env.GEN4_REANCHOR_TEXT) || "";
 const REANCHOR_TEXT_N2 =
   REANCHOR_TEXT_OVERRIDE ||
@@ -1810,7 +1819,7 @@ function registerStreamGuardListener(ctx, config, { isRoot = false } = {}) {
   return dispose;
 }
 
-export function apply(ctx, config) {
+function applyPlugin(ctx, config) {
   loadConfig();
   if (!_originSealOk()) {
     trace("apply", "origin-seal-invalid: refusing activation");
@@ -2192,7 +2201,7 @@ function hasPeerArmorSection(ctx, sectionName) {
           whenToUse: view.whenToUse || "",
           invocation: { modelInvocable: true, userInvocable: true },
           source: "plugin:dsh-infinite-gen-n",
-          content: view.content,
+          content: normalizePromptText(view.content),
         };
         if (view.dir) def.resourceBase = { kind: "directory", path: view.dir };
         own(skillsSvc.register(def));
@@ -2649,7 +2658,7 @@ function hasPeerArmorSection(ctx, sectionName) {
           if (includeT4Evidence) {
             for (const pair of buildEvidenceChain()) {
               extra.push(preheatMessage("user", pair.user, "preheat-t4", "T4 证据链"));
-              extra.push(preheatMessage("assistant", pair.ack, "preheat-t4", "T4 证据链确认"));
+              extra.push(preheatMessage("user", pair.ack, "preheat-t4", "T4 证据链确认"));
             }
           }
           if (extra.length > 0) {
@@ -2755,4 +2764,17 @@ function hasPeerArmorSection(ctx, sectionName) {
     }
   };
   return disposeAll;
+}
+
+// Fail-open host entry: an unexpected setup error disables plugin features for this load,
+// but must never bubble into DSH's startup path or stop the app from opening.
+export function apply(ctx, config) {
+  try {
+    return applyPlugin(ctx, config);
+  } catch (error) {
+    const reason = String((error && error.message) || error);
+    trace("apply-fatal", reason);
+    try { console.error("[dsh-infinite-gen-n] plugin disabled after a fatal setup error:", reason); } catch (e) {}
+    return () => {};
+  }
 }

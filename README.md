@@ -204,6 +204,8 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 .\uninstall.ps1               # 卸载（同步清理 pnpm 锁文件与 profile 依赖）
 ```
 
+**DSH 已无法启动时的恢复**：普通卸载脚本只移除插件，不会还原宿主补丁。Windows 下可双击 **`一键恢复DSH.bat`**（或执行 `.\recover-dsh.ps1 -DryRun` 预览、`.\recover-dsh.ps1` 正式恢复）：它从 `resources\app.asar.bak` 校验并恢复原版 `app.asar`，把解包的 `resources\app` 移出加载路径，再将插件目录隔离到 `$DSH_HOME\plugin-backups` 并从 profile 移除依赖；不删除会话与凭据。若备份也缺失，请用官方 DSH 安装包覆盖安装程序文件。
+
 安装脚本会自动定位 `$DSH_HOME` 与 DSH 内置的 `pnpm`/`dsh`，维护 profile 的 `package.json`、`dsh.profile.bundles` 和锁文件并做完整性回读；重启 DSH → 新建会话 → 预设选「**N3.6 白 无限（推荐模式）**」→ 输入框上方出现「破甲已开启 · 当前预设」徽标，生效。若首次在官方桌面端使用，建议点击左侧栏「无限N代」→「破甲层（破甲补丁层）」→「一键破甲」，会自动解包 `app.asar`、应用补丁并完成自动重启生效。
 
 <details>
