@@ -34,7 +34,7 @@ test("normalizePromptText maps LF, CRLF, CR and a leading BOM to identical bytes
 test("every plugin-owned prompt/instruction read is canonicalized before prompt assembly", () => {
   const index = fs.readFileSync(path.join(root, "index.js"), "utf8");
   assert.match(index, /import \{ normalizePromptText, readPromptText \} from "\.\/lib\/prompt-canonical\.js";/);
-  assert.match(index, /const text = readPromptText\(existsSync\(url\) \? url : new URL\(MAIN_PROMPT, import\.meta\.url\)\);/);
+  assert.match(index, /text = readPromptText\(existsSync\(url\) \? url : new URL\(MAIN_PROMPT, import\.meta\.url\)\);/);
   assert.match(index, /return existsSync\(u\) \? readPromptText\(u\)\.trim\(\) : "";/);
   assert.match(index, /const text = readPromptText\(PERSONA_INJECT_FILE\)\.trim\(\);/);
   assert.match(index, /readPromptText\(process\.env\.GEN4_REANCHOR_TEXT_FILE\)\.trim\(\)/);

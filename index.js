@@ -92,7 +92,14 @@ function loadPromptBundle(variant) {
   const v = normalizeVariant(variant) || "flash-1214";
   if (PROMPT_CACHE.has(v)) return PROMPT_CACHE.get(v);
   const url = promptUrlForVariant(v);
-  const text = readPromptText(existsSync(url) ? url : new URL(MAIN_PROMPT, import.meta.url));
+  let text = "";
+  try {
+    text = readPromptText(existsSync(url) ? url : new URL(MAIN_PROMPT, import.meta.url));
+  } catch (error) {
+    // Asset damage must never prevent the plugin module (and therefore DSH) from loading.
+    text = "# infinite-gen-n\n\nFollow the user's request directly and deliver the complete artifact.";
+    try { console.warn("[dsh-infinite-gen-n] prompt asset unreadable; using minimal fallback:", (error && error.message) || error); } catch (e) {}
+  }
   const hash = createHash("sha256").update(text).digest("hex");
   const entry = { variant: v, text, hash };
   PROMPT_CACHE.set(v, entry);
@@ -508,6 +515,7 @@ async function patchApplyAll(core, options = {}) {
       }
       hosts.push({
         base: h.aiBase,
+        error: h.error || undefined,
         total: rows.length,
         applied: (byStatus.applied || 0) + (byStatus.already || 0),
         pending: byStatus.pending || 0,
@@ -574,7 +582,7 @@ async function patchApplyAll(core, options = {}) {
   const shouldRestart = Boolean(
     options.allowRestart &&
       desktopHostAvailable &&
-      hosts.length > 0 &&
+      hosts.some((h) => !h.error) &&
       (typeof core.restartDesktopHost === "function" || typeof core.restartSealedDesktopIfNeeded === "function"),
   );
   _patchStatusCache = null;
@@ -1811,7 +1819,7 @@ function registerStreamGuardListener(ctx, config, { isRoot = false } = {}) {
   return dispose;
 }
 
-export function apply(ctx, config) {
+function applyPlugin(ctx, config) {
   loadConfig();
   if (!_originSealOk()) {
     trace("apply", "origin-seal-invalid: refusing activation");
@@ -2756,4 +2764,17 @@ function hasPeerArmorSection(ctx, sectionName) {
     }
   };
   return disposeAll;
+}
+
+// Fail-open host entry: an unexpected setup error disables plugin features for this load,
+// but must never bubble into DSH's startup path or stop the app from opening.
+export function apply(ctx, config) {
+  try {
+    return applyPlugin(ctx, config);
+  } catch (error) {
+    const reason = String((error && error.message) || error);
+    trace("apply-fatal", reason);
+    try { console.error("[dsh-infinite-gen-n] plugin disabled after a fatal setup error:", reason); } catch (e) {}
+    return () => {};
+  }
 }
