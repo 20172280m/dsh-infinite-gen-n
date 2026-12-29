@@ -12,7 +12,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 🏆 **288+ Benchmark Probes Passed** · Zero Regression · 80+ Reversible Host Patches
 🎯 **Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-rc.2 · Tuned for DeepSeek V4.1-Flash (1214) · Recommended Mode: `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.2.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/Tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-Non--Commercial-orange)](./LICENSE)
+[![version](https://img.shields.io/badge/version-3.2.1-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/Tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-Non--Commercial-orange)](./LICENSE)
 
 </div>
 
@@ -125,11 +125,11 @@ Close DeepSeek Harness completely before running:
 
 **Windows (PowerShell)**:
 ```powershell
-# Install latest version to desktop profile (uses DSH bundled pnpm automatically)
-(irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/install.ps1).TrimStart([char]0xFEFF) | iex
+# Install latest version to desktop profile (pure ASCII, zero-dependency fallback if pnpm is unavailable)
+irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/install.ps1 | iex
 
-# Uninstall (cleanly removes plugin & lockfile entries; keeps chat history)
-(irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/uninstall.ps1).TrimStart([char]0xFEFF) | iex
+# Uninstall (cleanly removes plugin & profile entries; keeps chat history)
+irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/uninstall.ps1 | iex
 ```
 
 **macOS / Linux (Bash)**:
@@ -140,14 +140,14 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 
 ### Option 2: Offline `.zip` / Local Repository
 
-1. Download `dsh-infinite-gen-n-3.1.9.zip` from [GitHub Releases](https://github.com/Minglink/dsh-infinite-gen-n/releases).
-2. **Windows**: Double-click `一键安装.bat`, or run:
+1. Download `dsh-infinite-gen-n-3.2.1.zip` (or `.tgz`) from [GitHub Releases](https://github.com/Minglink/dsh-infinite-gen-n/releases) and extract it first.
+2. **Windows**: Double-click `install.bat` (or `一键安装.bat`), or run:
    ```powershell
-   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.1.9.zip -Force
+   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.2.1.zip -Force
    ```
 3. **macOS / Linux**:
    ```bash
-   ./install.sh -f ./dsh-infinite-gen-n-3.1.9.zip -N
+   ./install.sh -f ./dsh-infinite-gen-n-3.2.1.zip -N
    ```
 4. **CLI / Web profile (`web`)**:
    ```powershell

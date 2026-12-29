@@ -12,7 +12,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
 🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-rc.2（全面兼容 0.3.0-rc.5、0.4.0-rc.1 与 0.4.0-rc.2，含 0.4.0-rc.2 宿主补丁回归验证）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.2.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1101555863-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1101555863)
+[![version](https://img.shields.io/badge/version-3.2.1-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1101555863-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1101555863)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -176,11 +176,11 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 打开 PowerShell（完全退出 DeepSeek Harness 后执行）：
 
 ```powershell
-# 一键安装最新版到 desktop profile（自动使用 DSH 内置 pnpm，免装环境）
-(irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/install.ps1).TrimStart([char]0xFEFF) | iex
+# 一键安装最新版到 desktop profile（纯 ASCII 无 BOM，免 pnpm 环境也能自动零依赖直装）
+irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/install.ps1 | iex
 
-# 一键卸载（清理插件与 pnpm 锁文件，不删聊天记录）
-(irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/uninstall.ps1).TrimStart([char]0xFEFF) | iex
+# 一键卸载（清理插件与 profile 登记，不删聊天记录）
+irm https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/uninstall.ps1 | iex
 ```
 
 macOS / Linux 一键安装与卸载：
@@ -192,16 +192,18 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 
 ### 方式二：下载仓库后本地双击 / 脚本执行
 
-- **Windows 图形化双击**：直接双击根目录下的 **`一键安装.bat`** 或 **`一键卸载.bat`**。
+- **Windows 图形化双击**：**先将压缩包完整解压到普通文件夹**（切勿在压缩包预览窗口内直接双击），再双击根目录下的 **`一键安装.bat`**（或英文文件名 **`install.bat`**）即可安装；卸载双击 **`一键卸载.bat`**（或 **`uninstall.bat`**）。
 - **PowerShell 命令行**：
 
 ```powershell
 # 完全退出 DeepSeek Harness 后，在仓库目录执行
-.\install.ps1                 # 默认安装到 desktop profile（自动使用 DSH 内置 pnpm，免全局依赖）
-.\install.ps1 -Profile web    # 若使用 CLI/Web profile，可指定 -Profile web
-.\install.ps1 -ListBackups    # 查看回滚点
-.\install.ps1 -Restore <时间戳>  # 回滚
-.\uninstall.ps1               # 卸载（同步清理 pnpm 锁文件与 profile 依赖）
+.\install.ps1                                              # 默认安装到 desktop profile（无 pnpm/断网自动零依赖直装）
+.\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.2.1.zip     # 离线安装包（同时支持 .zip / .tgz / .tar.gz / 已解压目录）
+.\install.ps1 -Profile web                                 # 若使用 CLI/Web profile，可指定 -Profile web
+.\install.ps1 -Doctor                                      # 只读安装完整性自检
+.\install.ps1 -ListBackups                                 # 查看回滚点
+.\install.ps1 -Restore <时间戳>                            # 回滚
+.\uninstall.ps1                                            # 卸载（同步清理 pnpm 锁文件与 profile 依赖）
 ```
 
 **DSH 已无法启动时的恢复**：普通卸载脚本只移除插件，不会还原宿主补丁。Windows 下可双击 **`一键恢复DSH.bat`**（或执行 `.\recover-dsh.ps1 -DryRun` 预览、`.\recover-dsh.ps1` 正式恢复）：它从 `resources\app.asar.bak` 校验并恢复原版 `app.asar`，把解包的 `resources\app` 移出加载路径，再将插件目录隔离到 `$DSH_HOME\plugin-backups` 并从 profile 移除依赖；不删除会话与凭据。若备份也缺失，请用官方 DSH 安装包覆盖安装程序文件。

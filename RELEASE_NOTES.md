@@ -1,3 +1,18 @@
+# v3.2.1 — 本地安装与一键脚本体验专项修复（零依赖直装兜底 · 纯 ASCII 免 BOM · 双格式离线包）
+
+- **根治 Windows PowerShell 5.1 编码与 `irm | iex` 两难崩溃**：
+  - `install.ps1`、`uninstall.ps1`、`recover-dsh.ps1` 及全部 `.bat` 启动器重写为 **100% 纯 7-bit ASCII（无 UTF-8 BOM）**，运行时还原中文提示：既彻底消除 `irm .../install.ps1 | iex` 的首字符 BOM 报错（无需再带 `.TrimStart([char]0xFEFF)`），也彻底根治无 BOM 源码在中文 Windows（CP936/GBK）下触发的 `ParserError` 语法解析崩溃；`iex` 模式下结束或报错不再强关用户当前 PowerShell 窗口。
+- **修复 Issue #54（`pnpm.ps1` 脚本执行策略拦截）与无 `pnpm`/离线直装兜底**：
+  - 安装与卸载脚本显式规避 `pnpm.ps1` / `dsh.ps1` 包装脚本（仅解析内置 `node.exe + pnpm.mjs` 或 `.exe`/`.cmd`/`.bat`），在 Windows 默认 `Restricted` 执行策略下不再触发 `PSSecurityException`；
+  - **新增内置零依赖直装降级（Windows / macOS / Linux / 内置在线更新器四端同步）**：当全新安装的 DSH 尚未拉取内置 `dsh-primary-runtime`、本机无 `pnpm`、处于离线内网、中文用户名路径触发旧版 `pnpm` 报错或其它插件残留失效本地依赖时，自动降级为直接写入并校验 `plugins/dsh-infinite-gen-n`、`profiles/<profile>/node_modules/dsh-infinite-gen-n` 与 `profiles/<profile>/package.json`（严格保持单元素 `dsh.profile.bundles` 为 JSON 数组）。
+- **双击 `.bat`、离线包与文件锁全面加固**：
+  - 新增纯英文文件名启动器 `install.bat`、`uninstall.bat`、`recover-dsh.bat`（与 `一键安装.bat` 等并存，规避老旧解压软件中文文件名乱码）；未解压直接在压缩包预览窗双击时明确提示「请先完整解压」，以管理员运行时报错也会暂停保留窗口；
+  - `-LocalZip`（Windows）与 `-f`（macOS/Linux）同时支持 **`.zip`（含文件名带 `[1]` 方括号）、`.tgz`、`.tar.gz` 与已解压文件夹**；
+  - 支持首次尚未打开过的全新 DSH 自动初始化 `DSH_HOME` 与 `profiles/desktop/package.json`，支持非破坏式 5 次重试覆盖写入、`.pnpm` 过期软链接/Junction 安全解绑替换、只读属性自动清理与在已安装目录内自卸载自动释放 CWD；
+  - 新增 `.gitattributes` 锁定 `.sh` LF 行尾，新增 `scripts/run-tests.mjs` 修复 Windows Node 20 CI `node --test` 通配符报错，并新增 `test/installer-scripts.test.mjs` 端到端回归测试。
+
+---
+
 # v3.2.0 — DSH 0.4.0-rc.2 适配、极简布局重构与核心模块化治理
 
 - **合入 PR #55（`@ki11a-Conton`）与 PR #61（`@xiululu1110`），全面适配 DeepSeek Harness `0.4.0-rc.1 ~ 0.4.0-rc.2`**：
