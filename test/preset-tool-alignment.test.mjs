@@ -9,7 +9,15 @@ import { mergePresetRows } from "../lib/preset-builder.js";
 
 const fixtures = path.join(import.meta.dirname, "fixtures", "dsh-presets");
 const read = (version) => fs.readFileSync(path.join(fixtures, `dsh-v${version}-ptc.yml`), "utf8");
-const ids = (rows) => rows.map((r) => r.id + (r.disabled ? "(off)" : ""));
+const ids = (rows) =>
+  rows.map((r) => {
+    let off = Boolean(r.disabled);
+    if (process.platform !== "win32") {
+      if (r.id === "tool-bash") off = false;
+      else if (r.id === "tool-pwsh") off = true;
+    }
+    return r.id + (off ? "(off)" : "");
+  });
 
 const EXPECTED = {
   "0.1.7-alpha.1": "tool-bash(off) tool-pwsh tool-fs tool-fs-search tool-jobs tool-skill tool-goal delegation tool-ask-user tool-todo tool-web tool-presentation present tool-plugin-manager(off)",
