@@ -150,6 +150,8 @@ window.__ModuleLoader__.load({
 .genn-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .genn-meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; color: var(--genn-fg-2); font-size: 0.75rem; }
 .genn-pre { margin: 10px 0 0; max-height: 200px; overflow: auto; padding: 9px 11px; border: 1px solid var(--genn-border); border-radius: 10px; background: var(--genn-surface-2); color: var(--genn-fg-2); font: 0.6875rem/1.5 var(--genn-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.genn-log-view { margin: 0; min-height: 160px; max-height: min(52vh, 460px); overflow: auto; padding: 12px 14px; border: 1px solid var(--genn-border); border-radius: 12px; background: var(--genn-surface-2); color: var(--genn-fg-2); font: 0.6875rem/1.55 var(--genn-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; tab-size: 2; }
+.genn-log-meta { font-variant-numeric: tabular-nums; }
 .genn-skill-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--genn-border); }
 .genn-skill-info { flex: 1; min-width: 0; }
 .genn-skill-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--genn-fg); font-size: 0.8125rem; font-weight: 600; line-height: 1.35; }
@@ -207,6 +209,7 @@ window.__ModuleLoader__.load({
     var SCOPE_URL = "/genn/scope";
     var REWIND_URL = "/genn/rewind";
     var DIAG_URL = "/genn/diag";
+    var LOGS_URL = "/genn/logs";
     var POLL_MS = 4000;
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
@@ -721,17 +724,25 @@ window.__ModuleLoader__.load({
               var firstErr = (d.hosts || []).find(function (h) { return Boolean(h.error); });
               setResult("× " + (firstErr && firstErr.error ? firstErr.error : "部分补丁未写入"));
             } else {
-              setResult(action === "apply"
-                ? (d.restarting ? "✓ 已应用，正在重启…" : "✓ 已应用，重启生效")
-                : (d.restarting ? "✓ 已还原，正在重启…" : "✓ 已还原，重启生效"));
+              if (action === "apply") {
+                setResult(d.restarting ? "✓ 已应用，正在重启…" : "✓ 已应用，重启生效");
+              } else if (d.fullRestore) {
+                setResult("✓ 已开始完整恢复原版 DSH，程序将自动关闭并重启；本插件会移入 plugin-backups");
+              } else {
+                setResult(d.restarting ? "✓ 已还原，正在重启…" : "✓ 已还原，重启生效");
+              }
             }
             if (d.gen4Patch !== undefined) setSt(d);
             if (d.restarting) {
               setTimeout(function () {
+                // If this page is still alive the automatic restart did not happen.
+                setResult(action === "apply"
+                  ? "! 未检测到自动重启：补丁已应用，请手动完全退出并重新打开 DSH"
+                  : "! 如 DSH 尚未自动关闭，请手动完全退出后重新打开；完整恢复脚本会继续完成还原");
                 readArmor(function (fresh) {
                   if (fresh && fresh.gen4Patch !== undefined) setSt(fresh);
                 });
-              }, 6000);
+              }, 7000);
             }
           } else {
             setResult("× " + ((d && d.error) || "操作失败"));
@@ -790,6 +801,8 @@ window.__ModuleLoader__.load({
           result
             ? react.createElement("p", { className: "genn-note " + (String(result).charAt(0) === "✓" ? "is-ok" : "is-danger"), role: "status" }, result)
             : null,
+          react.createElement("p", { className: MUTED },
+            "「一键还原」会执行完整原版恢复：用 app.asar.bak 还原官方归档、移出解包目录、把本插件隔离到 plugin-backups 并从 profile 移除依赖，随后自动重启原版 DSH。"),
           hosts.map(function (h, i) {
             if (h.error) {
               return react.createElement("div", { key: i, className: "genn-host-box" },
@@ -1234,6 +1247,129 @@ window.__ModuleLoader__.load({
           })));
     }
 
+    function LogsTab(props) {
+      var en = props && props.lang === "en";
+      var snapPair = react.useState(null);
+      var snap = snapPair[0];
+      var setSnap = snapPair[1];
+      var busyPair = react.useState(false);
+      var busy = busyPair[0];
+      var setBusy = busyPair[1];
+      var msgPair = react.useState("");
+      var msg = msgPair[0];
+      var setMsg = msgPair[1];
+
+      var applySnap = function (d) {
+        if (!d) return;
+        setSnap({
+          text: d.text || "",
+          redactedText: d.redactedText || d.text || "",
+          dshVersion: d.dshVersion || "unknown",
+          mode: d.mode || "issues",
+          bytes: d.bytes || 0,
+          maxBytes: d.maxBytes || 1048576,
+        });
+      };
+
+      var load = function () {
+        setBusy(true);
+        fetchJson(LOGS_URL).then(function (d) {
+          applySnap(d);
+          setBusy(false);
+        }).catch(function () { setBusy(false); });
+      };
+
+      react.useEffect(function () { load(); }, []);
+
+      var post = function (body, done) {
+        try {
+          fetch(LOGS_URL, {
+            method: "POST",
+            headers: { "content-type": "text/plain" },
+            body: JSON.stringify(body || {}),
+          }).then(function (res) { return res.json(); }).then(function (d) {
+            if (d && d.ok) applySnap(d);
+            if (done) done(d || null);
+          }).catch(function () { if (done) done(null); });
+        } catch (e) { if (done) done(null); }
+      };
+
+      var changeMode = function (mode) {
+        if (busy || !snap || snap.mode === mode) return;
+        setBusy(true);
+        post({ op: "mode", mode: mode }, function (d) {
+          setBusy(false);
+          setMsg(d && d.ok ? "" : (en ? "× Mode change failed" : "× 修改失败"));
+        });
+      };
+
+      var clearLogs = function () {
+        if (busy) return;
+        setBusy(true);
+        post({ op: "clear" }, function (d) {
+          setBusy(false);
+          setMsg(d && d.ok ? (en ? "✓ Logs cleared" : "✓ 日志已清空") : (en ? "× Clear failed" : "× 清空失败"));
+          setTimeout(function () { setMsg(""); }, 2200);
+        });
+      };
+
+      var copyRedacted = function () {
+        fetchJson(LOGS_URL + "?redact=1").then(function (d) {
+          var payload = (d && d.redactedText) || (snap && snap.redactedText) || "";
+          copyTextToClipboard(payload, function (ok) {
+            setMsg(ok ? (en ? "✓ Redacted log copied" : "✓ 已复制脱敏日志") : (en ? "× Copy failed" : "× 复制失败"));
+            setTimeout(function () { setMsg(""); }, 2200);
+          });
+        }).catch(function () {
+          setMsg(en ? "× Copy failed" : "× 复制失败");
+        });
+      };
+
+      var modeBtn = function (label, mode) {
+        var active = Boolean(snap && snap.mode === mode);
+        return react.createElement("button", {
+          type: "button",
+          className: "genn-chip" + (active ? " is-active" : ""),
+          "aria-pressed": active,
+          disabled: busy,
+          onClick: function () { changeMode(mode); },
+        }, label);
+      };
+
+      if (!snap) {
+        return react.createElement("p", { className: "genn-loading " + MUTED }, en ? "Loading…" : "读取中…");
+      }
+
+      var kb = function (n) { return (Number(n || 0) / 1024).toFixed(1) + " KB"; };
+      var modeText = snap.mode === "detail" ? (en ? "Detailed" : "详细日志")
+        : snap.mode === "off" ? (en ? "Off" : "关闭")
+        : (en ? "Issues only" : "仅问题日志");
+
+      return react.createElement("div", null,
+        react.createElement("div", { className: CARD },
+          react.createElement("div", { className: "genn-row-between" },
+            react.createElement("p", { className: TITLE }, en ? "Runtime log" : "运行日志"),
+            react.createElement("span", { className: "genn-note genn-log-meta" }, "DSH " + snap.dshVersion)),
+          react.createElement("p", { className: MUTED },
+            (en ? "Current mode: " : "当前模式：") + modeText + " · " +
+            (en ? "captured " : "已采集 ") + kb(snap.bytes) + " / " +
+            (en ? "each file is capped at 1 MB" : "单文件上限 1 MB")),
+          react.createElement("div", { className: "genn-row-between", style: { marginTop: "10px", flexWrap: "wrap", gap: "8px" } },
+            react.createElement("div", { className: "genn-actions", role: "group", "aria-label": en ? "Log saving mode" : "日志保存级别" },
+              modeBtn(en ? "Off" : "关闭", "off"),
+              modeBtn(en ? "Issues only" : "仅问题日志", "issues"),
+              modeBtn(en ? "Detailed" : "详细日志", "detail")),
+            react.createElement("div", { className: "genn-actions" },
+              react.createElement("button", { type: "button", className: "genn-btn genn-btn-sm genn-btn-secondary", disabled: busy, onClick: load }, en ? "Refresh" : "刷新"),
+              react.createElement("button", { type: "button", className: "genn-btn genn-btn-sm genn-btn-secondary", disabled: busy, onClick: copyRedacted }, en ? "Copy redacted" : "复制脱敏日志"),
+              react.createElement("button", { type: "button", className: "genn-btn genn-btn-sm genn-btn-secondary", disabled: busy, onClick: clearLogs }, en ? "Clear" : "清空"))),
+          msg ? react.createElement("p", { className: "genn-note", role: "status" }, msg) : null),
+        react.createElement("div", { className: CARD },
+          react.createElement("p", { className: MUTED },
+            en ? "The log view and copied text both start with the current DSH version. Paths, user names, tokens and e-mail addresses are redacted in the copied text." : "日志界面与复制内容顶部都会写明当前 DSH 版本；复制时会脱敏路径中的用户名、令牌与邮箱。"),
+          react.createElement("pre", { className: "genn-log-view", tabIndex: 0, role: "region", "aria-label": en ? "Runtime log text" : "运行日志内容" }, snap.text)));
+    }
+
     function NVWorkbench(props) {
       if (!_brandIntact()) {
         return react.createElement("div", { className: "genn-lock-note", role: "alert" },
@@ -1261,6 +1397,7 @@ window.__ModuleLoader__.load({
         ["patch", lang === "en" ? "Patches" : "破甲层"],
         ["verify", lang === "en" ? "Verify" : "验证"],
         ["skills", lang === "en" ? "Skills" : "技能库"],
+        ["logs", lang === "en" ? "Logs" : "日志"],
         ["update", lang === "en" ? "Updates" : "更新"],
       ];
 
@@ -1306,6 +1443,7 @@ window.__ModuleLoader__.load({
           activeTab === "patch" ? react.createElement(PatchTab, { info: info, lang: lang }) : null,
           activeTab === "verify" ? react.createElement(VerifyTab, { info: info, lang: lang, onInfo: setInfo }) : null,
           activeTab === "skills" ? react.createElement(SkillsTab, { info: info, lang: lang }) : null,
+          activeTab === "logs" ? react.createElement(LogsTab, { info: info, lang: lang }) : null,
           activeTab === "update" ? react.createElement(UpdateTab, { info: info, lang: lang }) : null
         )
       );

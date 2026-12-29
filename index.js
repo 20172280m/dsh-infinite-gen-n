@@ -11,6 +11,8 @@ import { COT_EFFORT, COT_MAX_TOKENS, COT_ON, installCotGuard } from "./cot-guard
 // 无限三代融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
 import { ABOUT_INFO, PKG_VERSION } from "./lib/meta.js";
 import { getDiagEntries, recordDiag } from "./lib/diag-log.js";
+import { appendCapped } from "./lib/log-center.js";
+import { currentDshVersion } from "./lib/dsh-version.js";
 import { markPatchesApplied } from "./lib/host-patch/reapply.js";
 import {
   KNOWLEDGE_TOPICS,
@@ -59,7 +61,7 @@ function trace(event, detail) {
   if (!TRACE_ON) return;
   try {
     const line = new Date().toISOString() + " [" + event + "] " + String(detail === undefined ? "" : detail).split("\n")[0].slice(0, 300) + "\n";
-    appendFileSync(TRACE_FILE, line, "utf8");
+    appendCapped(TRACE_FILE, line.trimEnd(), { level: "info" });
   } catch {
     // 观测不许影响主流程
   }
@@ -77,6 +79,9 @@ function normalizeVariant(value) {
     .replace(/[^\w.-]/g, "")
     .trim()
     .toLowerCase();
+  // Legacy variant names persisted by older plugin versions.
+  if (v === "n35") return "bai";
+  if (v === "supreme-1214") return "spec-1214";
   return VARIANT_VALUES.has(v) ? v : undefined;
 }
 function envVariant() {
@@ -940,6 +945,7 @@ function activePromptBundle(config) {
 // 选中「破甲模式」后，宿主按此预设的行组合挂载本插件（带 config.mode === "armor"），
 // 此时才注册框架。预设本身由本插件的常驻实例登记到 agentPresets registry。
 import { ROWS } from "./preset-rows.js";
+import { buildPresetRows } from "./lib/preset-builder.js";
 
 const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「无限N代」（_originSealOk 的来源签名校验依赖它）。
@@ -950,8 +956,8 @@ const ARMOR_PRESET = {
     "无限N代 · 稳健抗拒模式：低触发、抗追问，敏感技术问题或长对话里不容易被拦截，适合复杂技术研究与稳定长对话。（内核：准则 / flash-1214）",
   order: 51,
 };
-function rowsForVariant(variant) {
-  return ROWS.map((r) =>
+function rowsForVariant(variant, baseRows = ROWS) {
+  return baseRows.map((r) =>
     r && r.id === "armor-genn"
       ? { ...r, config: { ...(r.config || {}), mode: "armor", via: "preset", variant } }
       : r,
@@ -994,6 +1000,14 @@ const EXTRA_ARMOR_PRESETS = [
     },
     variant: "bai",
   },
+];
+
+// Preset ids that older releases registered and that existing sessions may
+// still remember. Hidden aliases fix "Unknown agent preset: armor-n35" (#53).
+const LEGACY_ARMOR_PRESETS = [
+  { id: "armor-n35", name: "完整交付模式", description: "旧版完整交付模式（兼容别名，映射到 N3.6 白 无限）", order: 81, variant: "bai" },
+  { id: "armor-1214", name: "准则破甲模式", description: "旧版准则破甲模式（兼容别名）", order: 82, variant: "flash-1214" },
+  { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到 N3.6 白 无限）", order: 83, variant: "bai" },
 ];
 
 // ---- 融合层工具与模板库（拆至 lib/fusion-tools.js） ----
@@ -1280,11 +1294,12 @@ function declareArmorPreset(ctx) {
         return false;
       }
       try {
-        const relPrimary = await registry.register({ ...ARMOR_PRESET, plugins: ROWS });
+        const presetRows = buildPresetRows(ctx);
+        const relPrimary = await registry.register({ ...ARMOR_PRESET, plugins: presetRows });
         const extraRels = [];
         for (const item of EXTRA_ARMOR_PRESETS) {
           try {
-            const rel = await registry.register({ ...item.preset, plugins: rowsForVariant(item.variant) });
+            const rel = await registry.register({ ...item.preset, plugins: rowsForVariant(item.variant, presetRows) });
             extraRels.push(rel);
             trace("preset-declare", "OK id=" + item.preset.id);
           } catch (exErr) {
@@ -1292,6 +1307,22 @@ function declareArmorPreset(ctx) {
             if (!/already|duplicate|exists|conflict/i.test(msg)) {
               trace("preset-declare-ERR", item.preset.id + ": " + msg);
             }
+          }
+        }
+        for (const item of LEGACY_ARMOR_PRESETS) {
+          try {
+            const rel = await registry.register({
+              id: item.id,
+              name: item.name,
+              description: item.description,
+              order: item.order,
+              availability: "hidden",
+              plugins: rowsForVariant(item.variant, presetRows),
+            });
+            extraRels.push(rel);
+            trace("preset-declare", "OK legacy id=" + item.id);
+          } catch (legacyErr) {
+            trace("preset-declare-legacy-skip", item.id + ": " + String((legacyErr && legacyErr.message) || legacyErr));
           }
         }
         release = () => {
@@ -1436,6 +1467,7 @@ function registerScopeRoute(ctx, config) {
         pendingPatches: health.pendingPatches,
         file: SCOPE_FILE,
         version: PKG_VERSION,
+        dshVersion: currentDshVersion().version || "unknown",
         implementationRevision: IMPLEMENTATION_REVISION,
         promptSetHash: bundle.hash,
         patchLayer: PATCH_ON ? "on" : "off",

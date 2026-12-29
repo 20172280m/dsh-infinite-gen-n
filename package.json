@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
-  "version": "3.2.0",
-  "description": "DeepSeek Harness 破甲插件「无限N代」v3.2.0：合入 PR #55/#61 适配 DSH 0.4.0-rc.1~rc.2、极简布局重构工作台与「无限N代」绿标、core.js/index.js 模块化拆分、结构化环形诊断日志与 macOS pi-ai 修复。",
+  "version": "3.3.0",
+  "description": "DeepSeek Harness 破甲插件「无限N代」v3.3.0：适配 DSH 0.2.0-rc.1~0.4.1-alpha.1，按版本对齐内置智能体模式工具、深度破甲补丁、1MB 日志中心与脱敏复制、独立重启 watchdog 与完整恢复还原路线、修复 #53/#56/#57/#60/#28。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -75,7 +75,7 @@
     "manifestVersion": 1,
     "id": "dsh-infinite-gen-n",
     "name": "无限N代",
-    "version": "3.2.0",
+    "version": "3.3.0",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
     "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队",
     "client": {
