@@ -547,22 +547,110 @@ function Resolve-OrInitDshHome([bool]$AllowInit) {
   Die ((U 'DSH_HOME \u4e0d\u5b58\u5728\uff1a{0}\uff08\u8bf7\u5148\u5b89\u88c5\u5e76\u81f3\u5c11\u542f\u52a8\u4e00\u6b21 DeepSeek Harness\uff0c\u6216\u7528 -DshHome \u6307\u5b9a\uff09') -f $hintPath)
 }
 
+function Get-TarNullTerminatedUtf8([byte[]]$buf, [int]$start, [int]$maxLen) {
+  $end = $start
+  $limit = $start + $maxLen
+  while ($end -lt $limit -and $buf[$end] -ne 0) { $end++ }
+  if ($end -le $start) { return "" }
+  return [System.Text.Encoding]::UTF8.GetString($buf, $start, ($end - $start))
+}
+
+# Pure .NET GZip + USTAR/PAX/LongLink tar extractor: avoids Windows System32\tar.exe crashing (0xC0000005)
+# on UTF-8 CJK filenames when running under en-US / CP1252 / CP437 system locales.
+function Expand-TgzArchiveDotNet([string]$archivePath, [string]$destDir) {
+  $ms = New-Object System.IO.MemoryStream
+  $fs = [System.IO.File]::OpenRead($archivePath)
+  try {
+    $gz = New-Object System.IO.Compression.GZipStream($fs, [System.IO.Compression.CompressionMode]::Decompress)
+    try { $gz.CopyTo($ms) } finally { $gz.Dispose() }
+  } finally {
+    $fs.Dispose()
+  }
+  $tar = $ms.ToArray()
+  $ms.Dispose()
+
+  $destRoot = [System.IO.Path]::GetFullPath($destDir).TrimEnd("\")
+  if (-not (Test-Path -LiteralPath $destRoot)) {
+    New-Item -ItemType Directory -Force -Path $destRoot | Out-Null
+  }
+
+  $offset = 0
+  $paxPath = ""
+  $longLink = ""
+  while (($offset + 512) -le $tar.Length) {
+    $allZero = $true
+    for ($i = 0; $i -lt 512; $i++) {
+      if ($tar[$offset + $i] -ne 0) { $allZero = $false; break }
+    }
+    if ($allZero) { $offset += 512; continue }
+
+    $sizeRaw = (Get-TarNullTerminatedUtf8 $tar ($offset + 124) 12).Trim()
+    $size = if ($sizeRaw) { [Convert]::ToInt64($sizeRaw, 8) } else { 0L }
+    $typeByte = $tar[$offset + 156]
+    $typeChar = if ($typeByte -eq 0) { "0" } else { [string][char]$typeByte }
+    $dataStart = $offset + 512
+    $blocks = [int][Math]::Ceiling([double]$size / 512.0)
+    $offset = $dataStart + ($blocks * 512)
+
+    if ($typeChar -eq "x" -or $typeChar -eq "g") {
+      $bPos = $dataStart
+      $bEnd = $dataStart + [int]$size
+      while ($bPos -lt $bEnd) {
+        $sp = $bPos
+        while ($sp -lt $bEnd -and $tar[$sp] -ne 0x20) { $sp++ }
+        if ($sp -ge $bEnd) { break }
+        $lenStr = [System.Text.Encoding]::ASCII.GetString($tar, $bPos, ($sp - $bPos))
+        $recLen = 0
+        if (-not [int]::TryParse($lenStr, [ref]$recLen) -or $recLen -le ($sp - $bPos + 1) -or ($bPos + $recLen) -gt $bEnd) { break }
+        $body = [System.Text.Encoding]::UTF8.GetString($tar, ($sp + 1), ($recLen - ($sp - $bPos) - 2))
+        $eq = $body.IndexOf("=")
+        if ($typeChar -eq "x" -and $eq -gt 0 -and $body.Substring(0, $eq) -eq "path") {
+          $paxPath = $body.Substring($eq + 1)
+        }
+        $bPos += $recLen
+      }
+      continue
+    }
+    if ($typeChar -eq "L") {
+      $longLink = ([System.Text.Encoding]::UTF8.GetString($tar, $dataStart, [int]$size)).TrimEnd([char]0)
+      continue
+    }
+
+    $name = Get-TarNullTerminatedUtf8 $tar ($dataStart - 512) 100
+    $prefix = Get-TarNullTerminatedUtf8 $tar ($dataStart - 512 + 345) 155
+    $fullName = if ($paxPath) { $paxPath } elseif ($longLink) { $longLink } elseif ($prefix) { "$prefix/$name" } else { $name }
+    $paxPath = ""
+    $longLink = ""
+
+    if ($typeChar -ne "0") { continue }
+    $norm = $fullName.Replace("\", "/").TrimStart("/")
+    if (-not $norm -or $norm.EndsWith("/")) { continue }
+    $outPath = [System.IO.Path]::GetFullPath((Join-Path $destRoot ($norm.Replace("/", "\"))))
+    if (-not $outPath.StartsWith(($destRoot + "\"), [System.StringComparison]::OrdinalIgnoreCase)) {
+      Die ((U '\u5b89\u88c5\u5305\u5305\u542b\u8d8a\u754c\u8def\u5f84\uff1a{0}') -f $fullName)
+    }
+    $outParent = Split-Path -Parent $outPath
+    if (-not (Test-Path -LiteralPath $outParent)) {
+      New-Item -ItemType Directory -Force -Path $outParent | Out-Null
+    }
+    $outFs = [System.IO.File]::Create($outPath)
+    try {
+      if ($size -gt 0) { $outFs.Write($tar, $dataStart, [int]$size) }
+    } finally {
+      $outFs.Dispose()
+    }
+  }
+}
+
 function Expand-PluginArchive([string]$archivePath, [string]$destDir) {
   $lower = $archivePath.ToLowerInvariant()
   if ($lower.EndsWith(".tgz") -or $lower.EndsWith(".tar.gz")) {
-    $tarExe = Resolve-SafeExecutable "tar"
-    if (-not $tarExe) {
-      $sysTar = Join-Path ($env:SystemRoot) "System32\tar.exe"
-      if (Test-Path -LiteralPath $sysTar) { $tarExe = $sysTar }
+    try {
+      Expand-TgzArchiveDotNet $archivePath $destDir
+      return
+    } catch {
+      Die ((U '\u89e3\u538b .tgz \u5931\u8d25\uff1a{0} ({1})') -f $archivePath, $_.Exception.Message)
     }
-    if (-not $tarExe) {
-      Die ((U '\u5f53\u524d\u7cfb\u7edf\u7f3a\u5c11 tar.exe\uff0c\u65e0\u6cd5\u89e3\u538b .tgz\uff1b\u8bf7\u6539\u7528 .zip \u538b\u7f29\u5305\u6216\u5148\u624b\u52a8\u89e3\u538b'))
-    }
-    $res = Invoke-NativeQuiet $tarExe @("-xzf", $archivePath, "-C", $destDir)
-    if ($res.Code -ne 0) {
-      Die ((U '\u89e3\u538b .tgz \u5931\u8d25\uff1a{0} ({1})') -f $archivePath, $res.Output.Trim())
-    }
-    return
   }
   try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop

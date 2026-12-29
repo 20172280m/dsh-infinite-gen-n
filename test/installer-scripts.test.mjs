@@ -4,15 +4,72 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { applyUpdate, extractTgzToDir, resetReleaseCache, REPO, PACKAGE } from "../lib/update.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const ps = path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-const sysTar = process.platform === "win32"
-  ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
-  : "tar";
 const quote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+
+function makeTarHeader(nameAscii, size, typeFlagChar = "0") {
+  const hdr = Buffer.alloc(512, 0);
+  hdr.write(nameAscii.slice(0, 100), 0, "ascii");
+  hdr.write("0000644\0", 100, "ascii");
+  hdr.write("0000000\0", 108, "ascii");
+  hdr.write("0000000\0", 116, "ascii");
+  hdr.write(size.toString(8).padStart(11, "0") + "\0", 124, "ascii");
+  hdr.write(Math.floor(Date.now() / 1000).toString(8).padStart(11, "0") + "\0", 136, "ascii");
+  hdr.fill(0x20, 148, 156);
+  hdr[156] = typeFlagChar.charCodeAt(0);
+  hdr.write("ustar\0", 257, "ascii");
+  hdr.write("00", 263, "ascii");
+  let sum = 0;
+  for (let i = 0; i < 512; i += 1) sum += hdr[i];
+  hdr.write(sum.toString(8).padStart(6, "0") + "\0 ", 148, "ascii");
+  return hdr;
+}
+
+function makePaxPathRecord(utf8Path) {
+  const bodySuffix = Buffer.from(` path=${utf8Path}\n`, "utf8");
+  let digits = String(bodySuffix.length + 2).length;
+  let total = digits + bodySuffix.length;
+  if (String(total).length !== digits) total += 1;
+  return Buffer.concat([Buffer.from(String(total), "ascii"), bodySuffix]);
+}
+
+// Pure-Node USTAR+PAX .tgz builder (matches npm pack layout, avoids Windows en-US bsdtar 0xC0000005 crash on CJK names).
+function buildNpmStyleTgz(srcDir, outTgzFile) {
+  const chunks = [];
+  const walk = (dir, relBase = "") => {
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const rel = relBase ? `${relBase}/${ent.name}` : ent.name;
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) {
+        walk(full, rel);
+      } else if (ent.isFile()) {
+        const tarPath = `package/${rel}`;
+        const data = fs.readFileSync(full);
+        const needsPax = Buffer.byteLength(tarPath, "utf8") > 99 || /[^\x20-\x7e]/.test(tarPath);
+        if (needsPax) {
+          const paxBuf = makePaxPathRecord(tarPath);
+          chunks.push(makeTarHeader("PaxHeader/entry", paxBuf.length, "x"));
+          chunks.push(paxBuf);
+          const paxRem = paxBuf.length % 512;
+          if (paxRem) chunks.push(Buffer.alloc(512 - paxRem, 0));
+        }
+        const safeAscii = tarPath.replace(/[^\x20-\x7e]/g, "_");
+        chunks.push(makeTarHeader(safeAscii, data.length, "0"));
+        chunks.push(data);
+        const rem = data.length % 512;
+        if (rem) chunks.push(Buffer.alloc(512 - rem, 0));
+      }
+    }
+  };
+  walk(srcDir);
+  chunks.push(Buffer.alloc(1024, 0));
+  fs.writeFileSync(outTgzFile, zlib.gzipSync(Buffer.concat(chunks)));
+}
 
 function makeMiniPluginSource(baseDir, version = "3.2.1") {
   const src = path.join(baseDir, "src-plugin");
@@ -214,7 +271,7 @@ test("install.ps1 & uninstall.ps1 handle Chinese+space paths, missing desktop pr
   }
 });
 
-test("install.ps1 -LocalZip supports both .zip (with bracket chars) and .tgz archives; updater direct-extracts .tgz when pnpm fails", { skip: process.platform !== "win32" || !fs.existsSync(sysTar) }, async () => {
+test("install.ps1 -LocalZip supports both .zip (with bracket chars) and .tgz archives; updater direct-extracts .tgz when pnpm fails", { skip: process.platform !== "win32" }, async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "genn-archive-"));
   try {
     const stage = path.join(tmp, "stage");
@@ -223,10 +280,9 @@ test("install.ps1 -LocalZip supports both .zip (with bracket chars) and .tgz arc
     const miniSrc = makeMiniPluginSource(tmp, "3.2.1");
     fs.cpSync(miniSrc, pkgDir, { recursive: true });
 
-    // Build real .tgz (npm pack layout: package/...)
+    // Build real .tgz (npm pack layout: package/... with PAX UTF-8 records for CJK filenames)
     const tgzPath = path.join(tmp, "dsh-infinite-gen-n-3.2.1.tgz");
-    const tarRes = spawnSync(sysTar, ["-czf", tgzPath, "-C", stage, "package"], { encoding: "utf8", windowsHide: true });
-    assert.equal(tarRes.status, 0, tarRes.stderr || tarRes.stdout);
+    buildNpmStyleTgz(miniSrc, tgzPath);
 
     // Build real .zip with [1] brackets in filename (common browser duplicate download name that breaks Expand-Archive -Path)
     const zipPath = path.join(tmp, "dsh-infinite-gen-n-3.2.1 [1].zip");
