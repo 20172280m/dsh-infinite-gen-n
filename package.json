@@ -46,7 +46,7 @@
     "docs/screenshots"
   ],
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node scripts/run-tests.mjs",
     "syntax-check": "node scripts/syntax-check.mjs",
     "sync-manifest": "node scripts/sync-manifest.mjs"
   },
