@@ -1,3 +1,20 @@
+# v3.2.0 — DSH 0.4.0-rc.2 适配、极简布局重构与核心模块化治理
+
+- **合入 PR #55（`@ki11a-Conton`）与 PR #61（`@xiululu1110`），全面适配 DeepSeek Harness `0.4.0-rc.1 ~ 0.4.0-rc.2`**：
+  - `#19` 新增 `pruneContent(blocks, limits)` / `resolveConfig(limits)` 匹配并保留旧版兼容；
+  - `#60` 补充 `0.4.0-rc.1/rc.2` `dsh-sandbox` `ESCALATION_SCHEMA_FIELDS.program` 与 `dsh-tool-registry-ptc/lib/types/ptc.js` 覆盖；
+  - 新增 `test/dsh-040-rc1-compat.test.mjs` 与 `test/dsh-040-rc2-compat.test.mjs` 回归测试。
+- **插件界面极简布局重构（`Let the layout do the explaining`）**：
+  - 输入框状态胶囊精简为 `无限N代 · 当前预设` / `无限N代 · 全部会话`（以及 `无限N代 · 未启用` / `无限N代 · 补丁待更新`）；
+  - 「破甲层」「验证」「技能库」「更新」四页签去掉冗长副文本说明，采用 4 列宿主补丁数字矩阵、左右对齐分段开关、3×2 实时遥测指标格与右上角「复制诊断」按钮。
+- **技术债清理与 macOS `#28` 根治**：
+  - 将 `lib/host-patch/core.js`（原 8,900+ 行）拆分为 `syntax-gate.js`（含 `.pnpm` 只读文件 `chmod` 恢复与符号链接解析）、`yaml-persona.js` 与 `patches/*` 子模块；
+  - 修复 macOS `findAiBaseDesktop()` 路径与 `refreshStaleBaksForUpgrade()` 漏扫 `.pnpm/pi-ai` 旧 `.bak` 问题，增强 `#47/#49/#57` 抗打包正则兜底；
+  - 新增 `lib/meta.js`（单一元数据真源，QQ 交流群更新为 `1101555863`）、`lib/diag-log.js`（环形诊断日志 + `/genn/diag` 路由）、`lib/fusion-tools.js`、`scripts/syntax-check.mjs`（97 文件全量校验）与 GitHub Actions CI。
+- 全量测试：**108 项测试 107 pass / 0 fail / 1 skip**。
+
+---
+
 # v3.1.9 — 提示词缓存稳定化、修复 #28/#41/#46、启动防变砖与界面体验升级
 
 - **合并 PR #50（`@wasd9191`）并顺手修正 `ASAR_SWAP_PS1` 重试强杀 PID 参数**：
