@@ -9,15 +9,11 @@ import { mergePresetRows } from "../lib/preset-builder.js";
 
 const fixtures = path.join(import.meta.dirname, "fixtures", "dsh-presets");
 const read = (version) => fs.readFileSync(path.join(fixtures, `dsh-v${version}-ptc.yml`), "utf8");
-const ids = (rows) =>
-  rows.map((r) => {
-    let off = Boolean(r.disabled);
-    if (process.platform !== "win32") {
-      if (r.id === "tool-bash") off = false;
-      else if (r.id === "tool-pwsh") off = true;
-    }
-    return r.id + (off ? "(off)" : "");
-  });
+const ids = (rows) => rows.map((r) => r.id + (r.disabled ? "(off)" : ""));
+const expectedFor = (s) =>
+  process.platform === "win32"
+    ? s
+    : s.replace("tool-bash(off)", "tool-bash").replace(" tool-pwsh", " tool-pwsh(off)");
 
 const EXPECTED = {
   "0.1.7-alpha.1": "tool-bash(off) tool-pwsh tool-fs tool-fs-search tool-jobs tool-skill tool-goal delegation tool-ask-user tool-todo tool-web tool-presentation present tool-plugin-manager(off)",
@@ -32,7 +28,7 @@ const EXPECTED = {
 for (const [version, expected] of Object.entries(EXPECTED)) {
   test(`DSH ${version}: all preset tools align to built-in ptc agent mode`, () => {
     const rows = alignToolRowsFromPtcText(read(version), null);
-    assert.equal(ids(rows).join(" "), expected);
+    assert.equal(ids(rows).join(" "), expectedFor(expected));
     // The parser must not pick up non-tool rows (persona / instructions / planning / compaction).
     assert.ok(rows.every((r) => isToolPresetRow(r)));
     assert.ok(!rows.some((r) => ["persona", "agent-instructions", "progress-updates", "time-context", "skill-filesystem", "command-goal", "planning", "compaction"].includes(r.id)));
