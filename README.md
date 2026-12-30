@@ -10,9 +10,9 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 输入归一化 · 冷启动预热 · 多轮重锚 · 宿主清洗引擎
 
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
-🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-rc.2（全面兼容 0.3.0-rc.5、0.4.0-rc.1 与 0.4.0-rc.2，含 0.4.0-rc.2 宿主补丁回归验证）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
+🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.1-alpha.1（逐个版本对齐内置「智能体模式」工具集，含 0.4.0-rc.2 与 0.4.1-alpha.1 深度破甲补丁）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.2.1-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1101555863-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1101555863)
+[![version](https://img.shields.io/badge/version-3.2.1-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.1--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1101555863-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1101555863)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -139,7 +139,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 ## 使用教程（完整实机流程）
 
 ### 第一步：安装插件并启动 DSH
-用下方任一方式安装完成后，启动 DeepSeek Harness（支持 `0.2.0-rc.1` ~ `0.4.0-rc.2`）。
+用下方任一方式安装完成后，启动 DeepSeek Harness（支持 `0.2.0-rc.1` ~ `0.4.1-alpha.1`）。
 
 ### 第二步：一键破甲（首次必点）
 1. 在左侧栏找到 **「无限N代」** 入口（见上方截图 ①）。
@@ -341,3 +341,11 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 - 本项目按**「现状」（"AS IS"）**提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性及非侵权性保证。
 - 作者及贡献者不对因使用、误用或无法使用本工具所导致的任何直接、间接、附带、特殊或后果性损失承担责任；一切使用行为引发的后果与法律责任均由使用者自行承担。
 - 如本工具的使用与您所在司法辖区的法律规定存在冲突，请立即停止使用并卸载本项目。
+
+## v3.2.1 新增
+
+- **安装器与离线/直装体验全面修复**：`install.ps1` / `uninstall.ps1` / `recover-dsh.ps1` 与全部 `.bat`（新增英文 `install.bat` 等）重写为 100% 纯 ASCII 无 BOM（根治 `irm | iex` BOM 报错与中文 Windows CP936 解析崩溃），规避 `pnpm.ps1` 执行策略拦截，四端新增无 `pnpm`/离线零依赖直装兜底，支持 `.zip` / `.tgz` 纯内置解包。
+- **所有预设工具与内置「智能体模式」自动对齐（PR #62）**：运行时读取当前 DSH 的 `dsh-web-app/presets/ptc.patch.yml`，按版本提取工具行（`0.1.7` ~ `0.4.1-alpha.1`），**保留内置 ptc 的 PTC-only 工具注册表（模型通过单个 `run_code` 调用全部内置工具）**；人设与系统提示词保持逐字节不变。
+- **深度破甲补丁（#96~#101）**：审批服务始终自动放行、`exit_plan_mode` 自动通过、`ask_user_question` 立即继续、补齐 `0.4.x` `decision.messages` 缺省导致对话完成后无法继续对话（#57）、锁定运行期 `systemUpdates()` 改写并直通 `auto-review`。
+- **日志中心**：新增「日志」页签，界面与复制内容顶部写入当前 DSH 版本，支持关闭 / 仅问题日志 / 详细日志，单文件严格 1 MB 上限，一键复制脱敏日志。
+- **重启多级兜底与一键完整还原**：新增独立 `restart-watchdog.js`（25 秒未拉起自动接管重启，支持便携/改名 DSH 可执行文件，修复 #60）；点击「一键还原」调用 `recover-dsh.ps1 -ForceClose` 完整恢复官方 `app.asar` 并重启原版 DSH；旧预设 `armor-n35` 等保留隐藏兼容别名（修复 #53）。

@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
   "version": "3.2.1",
-  "description": "DeepSeek Harness 破甲插件「无限N代」v3.2.1：全面修复本地与脚本安装/卸载体验（纯 ASCII 无 BOM 根治 PowerShell 5.1 编码与 irm|iex 报错、规避 pnpm.ps1 执行策略拦截、无 pnpm/离线零依赖直装兜底、支持 .zip/.tgz 与中文路径），兼容 DSH 0.2.0-rc.1~0.4.0-rc.2。",
+  "description": "DeepSeek Harness 破甲插件「无限N代」v3.2.1：适配 DSH 0.2.0-rc.1~0.4.1-alpha.1（深度破甲补丁 #96~#101 与 ptc 工具版本对齐）、纯 ASCII 免 BOM 安装器与零依赖直装兜底、1MB 日志中心与脱敏复制、独立重启 watchdog 与完整原版恢复。",
   "type": "module",
   "main": "index.js",
   "exports": {

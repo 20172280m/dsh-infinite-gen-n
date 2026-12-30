@@ -1,5 +1,10 @@
-# v3.2.1 — 本地安装与一键脚本体验专项修复（零依赖直装兜底 · 纯 ASCII 免 BOM · 双格式离线包）
+# v3.2.1 — DSH 0.4.1-alpha.1 深度破甲与工具对齐（PR #62）+ 本地/脚本安装体验全面修复
 
+- **合入 PR #62（`@wasd9191`）：适配 DeepSeek Harness `0.4.1-alpha.1`，按版本对齐工具、深度破甲补丁、日志中心与重启/恢复兜底**：
+  - **深度破甲补丁 `#96~#101`**：`dsh-user-approval` 自动放行、`exit_plan_mode` 自动通过、`ask_user_question` 立即继续、修复 `dsh-agent-loop` `decision.messages` 缺省导致对话完成后发送消息消失（#57）、锁定运行期 `systemUpdates()` 改写系统提示词、`dsh-experimental-auto-review` 直通放行（#56）。
+  - **按 DSH 版本自动对齐内置「智能体模式（`ptc`）」工具集**：新增 `lib/preset-tools.js` / `lib/preset-builder.js` / `lib/dsh-version.js`，覆盖 `0.1.7` ~ `0.4.1-alpha.1` 的 `ptc` 工具清单（保留 `run_code` PTC-only 工具注册表），人设与提示词逐字节不变；同时为旧版 `armor-n35` / `armor-1214` / `armor-supreme` 保留隐藏兼容别名，修复新建/打开旧会话报错（#53）。
+  - **1 MiB 上限日志中心（`lib/log-center.js` +「日志」页签）**：日志顶部写入当前 DSH 版本，支持关闭 / 仅问题日志 / 详细日志，所有日志文件严格封顶 1 MiB，支持一键复制脱敏日志。
+  - **独立重启 watchdog 与完整原版恢复**：新增 `lib/host-patch/restart-watchdog.js`（25 秒未拉起自动接管重启，兼容便携/改名 exe，修复 #60）；新增 `lib/host-patch/full-restore.js`，面板「一键还原」直接调用 `recover-dsh.ps1 -ForceClose` 完整恢复官方 `app.asar` 并重启原版 DSH。
 - **根治 Windows PowerShell 5.1 编码与 `irm | iex` 两难崩溃**：
   - `install.ps1`、`uninstall.ps1`、`recover-dsh.ps1` 及全部 `.bat` 启动器重写为 **100% 纯 7-bit ASCII（无 UTF-8 BOM）**，运行时还原中文提示：既彻底消除 `irm .../install.ps1 | iex` 的首字符 BOM 报错（无需再带 `.TrimStart([char]0xFEFF)`），也彻底根治无 BOM 源码在中文 Windows（CP936/GBK）下触发的 `ParserError` 语法解析崩溃；`iex` 模式下结束或报错不再强关用户当前 PowerShell 窗口。
 - **修复 Issue #54（`pnpm.ps1` 脚本执行策略拦截）与无 `pnpm`/离线直装兜底**：

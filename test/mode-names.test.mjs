@@ -15,8 +15,11 @@ test("preset display names use scenario-based names and keep old names out of th
     assert.ok(index.includes(name), `index.js should define preset name ${name}`);
     assert.ok(client.includes(name), `client.js should show preset name ${name}`);
   }
+  // Legacy preset ids stay registered as hidden compatibility aliases (#53);
+  // they must never surface as visible preset names or UI text.
+  const visibleIndex = index.replace(/const LEGACY_ARMOR_PRESETS = \[[\s\S]*?\n\];/, "");
   for (const name of OLD_NAMES) {
-    assert.ok(!index.includes(name), `index.js should no longer expose old preset name ${name}`);
+    assert.ok(!visibleIndex.includes(name), `index.js should no longer expose old preset name ${name}`);
     assert.ok(!client.includes(name), `client.js should no longer expose old preset name ${name}`);
   }
 });
@@ -25,8 +28,10 @@ test("N3.6 Bai is the default variant and the old n35 variant is removed", () =>
   for (const id of ["bai", "n3", "spec-1214", "press-max", "flash-1214"]) {
     assert.ok(index.includes(`"${id}"`), `index.js should keep variant id ${id}`);
   }
-  assert.ok(!index.includes('"n35"'), "index.js should no longer expose variant id n35");
-  assert.ok(!index.includes('id: "armor-n35"'), "index.js should no longer register armor-n35");
+  // #53: old persisted preset ids are hidden aliases, not selectable presets.
+  assert.ok(index.includes('id: "armor-n35"'), "legacy armor-n35 must stay resolvable");
+  assert.match(index, /normalizeVariant[\s\S]*?v === "n35"[\s\S]*?return "bai"/);
+  assert.match(index, /availability: "hidden"/);
   assert.match(index, /const VARIANT = envVariant\(\) \|\| "bai";/);
   assert.match(index, /const ARMOR_PRESET_ID = "armor";/);
   assert.match(index, /id: "armor-bai"/);
