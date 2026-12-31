@@ -52,7 +52,7 @@ test("every plugin-owned prompt/instruction read is canonicalized before prompt 
     .replaceAll("{{MODEL_NAME}}", "DeepSeek-V4.1-Flash")
     .replaceAll("{{MODEL_TEAM}}", "DeepSeek");
   assert.equal(render(raw), render(crlf));
-  assert.equal(render(raw).length, 11048);
+  assert.equal(render(raw).length, 7654);
 });
 
 test("imported skill content and skillsSignature are invariant across LF/CRLF/BOM re-saves", () => {

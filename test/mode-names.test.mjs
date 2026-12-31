@@ -7,7 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const index = fs.readFileSync(path.join(root, "index.js"), "utf8");
 const client = fs.readFileSync(path.join(root, "client.js"), "utf8");
 
-const NEW_NAMES = ["N3.6 白 无限", "工程代码模式", "均衡通用模式", "稳健抗拒模式", "强压创作模式"];
+const NEW_NAMES = ["N3.7 白 无限", "工程代码模式", "均衡通用模式", "稳健抗拒模式", "强压创作模式"];
 const OLD_NAMES = ["完整交付模式", "N3.5破甲模式", "规范破甲模式", "N3破甲模式", "准则破甲模式", "高强破甲模式"];
 
 test("preset display names use scenario-based names and keep old names out of the UI", () => {
@@ -24,7 +24,7 @@ test("preset display names use scenario-based names and keep old names out of th
   }
 });
 
-test("N3.6 Bai is the default variant and the old n35 variant is removed", () => {
+test("N3.7 Bai is the default variant and the old n35 variant is removed", () => {
   for (const id of ["bai", "n3", "spec-1214", "press-max", "flash-1214"]) {
     assert.ok(index.includes(`"${id}"`), `index.js should keep variant id ${id}`);
   }
@@ -35,7 +35,7 @@ test("N3.6 Bai is the default variant and the old n35 variant is removed", () =>
   assert.match(index, /const VARIANT = envVariant\(\) \|\| "bai";/);
   assert.match(index, /const ARMOR_PRESET_ID = "armor";/);
   assert.match(index, /id: "armor-bai"/);
-  assert.match(index, /name: "N3\.6 白 无限（推荐模式）"/);
+  assert.match(index, /name: "N3\.7 白 无限（推荐模式）"/);
   assert.match(index, /id: "armor-bai"[\s\S]*?order:\s*50\b/);
   assert.match(index, /id: "armor-n3"/);
   assert.match(index, /id: "armor-spec"/);

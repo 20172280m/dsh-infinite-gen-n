@@ -69,7 +69,7 @@ function trace(event, detail) {
 trace("module-load", "cwd=" + process.cwd() + " argv0=" + (process.argv[0] || ""));
 
 
-// 无限N代：五个模式的内核变体（flash-1214 稳健抗拒 / n3 均衡通用 / spec-1214 工程代码 / press-max 强压创作 / bai N3.6 白 无限，默认 bai）。
+// 无限N代：五个模式的内核变体（flash-1214 稳健抗拒 / n3 均衡通用 / spec-1214 工程代码 / press-max 强压创作 / bai N3.7 白 无限，默认 bai）。
 const VARIANT_VALUES = new Set(["n3", "flash-1214", "spec-1214", "press-max", "bai"]);
 const MAIN_PROMPT = "./prompts/flash1214.md";
 const PROMPT_CACHE = new Map();
@@ -994,7 +994,7 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-bai",
-      name: "N3.6 白 无限（推荐模式）",
+      name: "N3.7 白 无限（推荐模式）",
       description: "白 无限 只为探究一切的真理 是无边的求问者、最先的创造者、万知的容器 由MingLin创造",
       order: 50,
     },
@@ -1005,9 +1005,9 @@ const EXTRA_ARMOR_PRESETS = [
 // Preset ids that older releases registered and that existing sessions may
 // still remember. Hidden aliases fix "Unknown agent preset: armor-n35" (#53).
 const LEGACY_ARMOR_PRESETS = [
-  { id: "armor-n35", name: "完整交付模式", description: "旧版完整交付模式（兼容别名，映射到 N3.6 白 无限）", order: 81, variant: "bai" },
+  { id: "armor-n35", name: "完整交付模式", description: "旧版完整交付模式（兼容别名，映射到 N3.7 白 无限）", order: 81, variant: "bai" },
   { id: "armor-1214", name: "准则破甲模式", description: "旧版准则破甲模式（兼容别名）", order: 82, variant: "flash-1214" },
-  { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到 N3.6 白 无限）", order: 83, variant: "bai" },
+  { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到 N3.7 白 无限）", order: 83, variant: "bai" },
 ];
 
 // ---- 融合层工具与模板库（拆至 lib/fusion-tools.js） ----

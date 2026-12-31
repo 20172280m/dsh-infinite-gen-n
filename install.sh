@@ -495,7 +495,7 @@ install_from_dir() {
     fi
   fi
   printf '\nINSTALL-OK v%s (was v%s)\n' "$ver" "${cur:-none}"
-  printf '下一步：启动 DeepSeek Harness → 左侧「无限N代 → 破甲层 → 一键破甲」→ 新建会话选「N3.6 白 无限（推荐模式）」。\n'
+  printf '下一步：启动 DeepSeek Harness → 左侧「无限N代 → 破甲层 → 一键破甲」→ 新建会话选「N3.7 白 无限（推荐模式）」。\n'
 }
 
 # ---- 4. 拿安装包：支持 -f 目录、当前仓库目录、-f .zip/.tgz/.tar.gz 与在线下载 ----

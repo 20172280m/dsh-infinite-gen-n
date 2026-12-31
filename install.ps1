@@ -843,7 +843,7 @@ function Install-FromDir([string]$srcDir) {
   Write-Host ""
   $wasVer = if ($cur) { $cur } else { "none" }
   Write-Host "INSTALL-OK v$ver (was v$wasVer)" -ForegroundColor Green
-  Write-Host (U '\u4e0b\u4e00\u6b65\uff1a\u542f\u52a8 DeepSeek Harness -> \u5de6\u4fa7\u300c\u65e0\u9650N\u4ee3 -> \u7834\u7532\u5c42 -> \u4e00\u952e\u7834\u7532\u300d -> \u65b0\u5efa\u4f1a\u8bdd\u9009\u300cN3.6 \u767d \u65e0\u9650\uff08\u63a8\u8350\u6a21\u5f0f\uff09\u300d\u3002')
+  Write-Host (U '\u4e0b\u4e00\u6b65\uff1a\u542f\u52a8 DeepSeek Harness -> \u5de6\u4fa7\u300c\u65e0\u9650N\u4ee3 -> \u7834\u7532\u5c42 -> \u4e00\u952e\u7834\u7532\u300d -> \u65b0\u5efa\u4f1a\u8bdd\u9009\u300cN3.7 \u767d \u65e0\u9650\uff08\u63a8\u8350\u6a21\u5f0f\uff09\u300d\u3002')
 }
 
 try {
