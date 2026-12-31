@@ -997,16 +997,25 @@ try {
     Step (U '\u89e3\u538b\u5b89\u88c5\u5305')
     Expand-PluginArchive $archive $extractDir
     $pkgRoot = $null
+    $pkgCandidates = @()
     if (Test-Path -LiteralPath (Join-Path $extractDir "package.json")) {
-      $pkgRoot = $extractDir
-    } else {
-      $found = Get-ChildItem -LiteralPath $extractDir -Directory -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "package.json") } |
-        Select-Object -First 1
-      if ($found) { $pkgRoot = $found.FullName }
+      $pkgCandidates += Get-Item -LiteralPath (Join-Path $extractDir "package.json")
+    }
+    $pkgCandidates += @(Get-ChildItem -LiteralPath $extractDir -Filter "package.json" -File -Recurse -ErrorAction SilentlyContinue |
+      Sort-Object { $_.FullName.Length })
+    foreach ($candidate in $pkgCandidates) {
+      try {
+        $pkgName = (Get-Content -LiteralPath $candidate.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).name
+      } catch {
+        continue
+      }
+      if ($pkgName -eq $Plugin) {
+        $pkgRoot = $candidate.Directory.FullName
+        break
+      }
     }
     if (-not $pkgRoot) {
-      Die (U '\u5b89\u88c5\u5305\u7ed3\u6784\u5f02\u5e38\uff1a\u627e\u4e0d\u5230\u542b package.json \u7684\u76ee\u5f55')
+      Die (U '\u5b89\u88c5\u5305\u7ed3\u6784\u5f02\u5e38\uff1a\u627e\u4e0d\u5230\u4e3b\u63d2\u4ef6 dsh-infinite-gen-n \u7684 package.json')
     }
     Install-FromDir $pkgRoot
     Finish-Script 0
