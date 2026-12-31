@@ -71,6 +71,19 @@ function buildNpmStyleTgz(srcDir, outTgzFile) {
   fs.writeFileSync(outTgzFile, zlib.gzipSync(Buffer.concat(chunks)));
 }
 
+function buildTarGz(entries, outFile) {
+  const chunks = [];
+  for (const [name, content] of entries) {
+    const data = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf8");
+    chunks.push(makeTarHeader(name, data.length, "0"));
+    chunks.push(data);
+    const rem = data.length % 512;
+    if (rem) chunks.push(Buffer.alloc(512 - rem, 0));
+  }
+  chunks.push(Buffer.alloc(1024, 0));
+  fs.writeFileSync(outFile, zlib.gzipSync(Buffer.concat(chunks)));
+}
+
 function makeMiniPluginSource(baseDir, version = "3.2.1") {
   const src = path.join(baseDir, "src-plugin");
   const files = {
@@ -278,6 +291,10 @@ test("install.ps1 -LocalZip supports both .zip (with bracket chars) and .tgz arc
     const pkgDir = path.join(stage, "package");
     fs.mkdirSync(stage, { recursive: true });
     const miniSrc = makeMiniPluginSource(tmp, "3.2.1");
+    const gapDir = path.join(stage, "gap-cover");
+    fs.mkdirSync(gapDir, { recursive: true });
+    fs.writeFileSync(path.join(gapDir, "package.json"), JSON.stringify({ name: "dsh-gap-cover", version: "1.0.0" }) + "\n", "utf8");
+    fs.writeFileSync(path.join(gapDir, "index.js"), "export {};\n", "utf8");
     fs.cpSync(miniSrc, pkgDir, { recursive: true });
 
     // Build real .tgz (npm pack layout: package/... with PAX UTF-8 records for CJK filenames)
@@ -441,5 +458,66 @@ test("install.sh and uninstall.sh pass bash -n and execute end-to-end zero-pnpm 
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  }
+});
+
+test("install.sh archive install picks the root main plugin instead of a sibling gap-cover package", { skip: process.platform === "win32" }, (t) => {
+  const candidates = process.platform === "win32"
+    ? ["C:\\Program Files\\Git\\bin\\bash.exe", "C:\\Program Files (x86)\\Git\\bin\\bash.exe"]
+    : ["/bin/bash", "bash"];
+  const bashBin = candidates.find((c) => (path.isAbsolute(c) ? fs.existsSync(c) : true));
+  if (!bashBin) {
+    t.skip("No Git/POSIX bash available on this host");
+    return;
+  }
+  const probe = spawnSync(bashBin, ["-c", "echo ok"], { encoding: "utf8", timeout: 5000, windowsHide: true });
+  if (probe.status !== 0) {
+    t.skip("bash executable is not functional");
+    return;
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "genn-archive-select-"));
+  try {
+    const miniSrc = makeMiniPluginSource(tmp, "3.2.1");
+    const installerDir = path.join(tmp, "installer");
+    fs.mkdirSync(installerDir, { recursive: true });
+    const installer = path.join(installerDir, "install.sh");
+    fs.copyFileSync(path.join(root, "install.sh"), installer);
+
+    const entries = [
+      ["dsh-infinite-gen-n-main/gap-cover/package.json", JSON.stringify({ name: "dsh-gap-cover", version: "1.0.0" }) + "\n"],
+      ["dsh-infinite-gen-n-main/gap-cover/index.js", "export {};\n"],
+      ["dsh-infinite-gen-n-main/package.json", fs.readFileSync(path.join(miniSrc, "package.json"), "utf8")],
+    ];
+    const addTree = (dir, relBase) => {
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        const rel = relBase ? relBase + "/" + ent.name : ent.name;
+        const full = path.join(dir, ent.name);
+        if (ent.isDirectory()) {
+          addTree(full, rel);
+        } else if (ent.isFile() && rel !== "package.json" && /^[\x20-\x7e]+$/.test(rel)) {
+          entries.push(["dsh-infinite-gen-n-main/" + rel, fs.readFileSync(full)]);
+        }
+      }
+    };
+    addTree(miniSrc, "");
+    const archive = path.join(tmp, "main.tgz");
+    buildTarGz(entries, archive);
+
+    const dshHome = path.join(tmp, "dsh-home");
+    fs.mkdirSync(dshHome, { recursive: true });
+    const r = spawnSync(bashBin, [installer, "-f", archive, "-N"], {
+      cwd: tmp,
+      encoding: "utf8",
+      timeout: 30000,
+      env: { ...process.env, DSH_HOME: dshHome, DSH_NODE_EXECUTABLE: process.execPath, PATH: "/usr/bin:/bin" },
+    });
+    assert.equal(r.status, 0, r.stderr || r.stdout);
+    assert.match(r.stdout, /INSTALL-OK v3\.2\.1/);
+    const installedPj = JSON.parse(fs.readFileSync(path.join(dshHome, "plugins", "dsh-infinite-gen-n", "package.json"), "utf8"));
+    assert.equal(installedPj.name, "dsh-infinite-gen-n");
+    assert.equal(fs.existsSync(path.join(dshHome, "plugins", "dsh-gap-cover")), false);
+    assert.equal(fs.existsSync(path.join(dshHome, "profiles", "desktop", "node_modules", "dsh-infinite-gen-n", "lib", "host-patch", "core.js")), true);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
   }
 });

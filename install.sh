@@ -565,7 +565,15 @@ case "$ARCHIVE" in
     ;;
 esac
 
-SRC="$(find "$TMP/x" -maxdepth 3 -type f -name package.json -exec dirname {} \; | head -n1)"
-[ -n "$SRC" ] || die "安装包结构异常：找不到含 package.json 的目录"
+SRC=""
+while IFS= read -r pj; do
+  if grep -Eq '"name"[[:space:]]*:[[:space:]]*"dsh-infinite-gen-n"' "$pj" 2>/dev/null; then
+    SRC="$(dirname "$pj")"
+    break
+  fi
+done <<EOF_PKG
+$(find "$TMP/x" -maxdepth 3 -type f -name package.json | sort)
+EOF_PKG
+[ -n "$SRC" ] || die "安装包结构异常：找不到主插件 dsh-infinite-gen-n 的 package.json"
 
 install_from_dir "$SRC"
