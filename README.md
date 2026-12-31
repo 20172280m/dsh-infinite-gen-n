@@ -12,7 +12,9 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
 🎯 **N3.7 白 无限 正式上线 · 已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.1-alpha.1（逐个版本对齐内置「智能体模式」工具集，含 0.4.0-rc.2 与 0.4.1-alpha.1 深度破甲补丁）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.7 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.3.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.1--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1101555863-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1101555863)
+[![version](https://img.shields.io/badge/version-3.3.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.1--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/O站（OpenOrigin）-前沿_AI_技术开源分享论坛-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-784074694-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=784074694)
+
+**🌐 开源技术论坛：[O站（OpenOrigin）· 前沿 AI 技术开源分享论坛](https://openorigin.link/) · 💬 官方 QQ 交流群：`784074694`**
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -318,7 +320,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 
 凡参考、借鉴、移植、二次开发、分发或引用本项目（包括但不限于提示词架构、技能通道设计、补丁逻辑与实现代码），**必须保留本许可协议并显著署名本项目**（需在项目 README、代码注释及界面「关于」区注明出处）：
 
-> **参考 / 衍生自：无限N代（dsh-infinite-gen-n）** · 作者：Minglink（无限一代至四代原作者） · 仓库：https://github.com/Minglink/dsh-infinite-gen-n · 论坛：https://openorigin.link/
+> **参考 / 衍生自：无限N代（dsh-infinite-gen-n）** · 作者：Minglink（无限一代至四代原作者） · 仓库：https://github.com/Minglink/dsh-infinite-gen-n · 论坛：[O站（OpenOrigin）· 前沿 AI 技术开源分享论坛](https://openorigin.link/)
 
 详见 [LICENSE](./LICENSE)。
 
@@ -335,7 +337,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 
 ### 2. 商业授权与研究合作
 - 获取商业授权、学术联合研究或安全问题反馈，请通过 [GitHub Issues](https://github.com/Minglink/dsh-infinite-gen-n/issues) 提交联系。
-- **社区交流**：QQ 群 `1101555863` · AI技术交流论坛 [openorigin.link](https://openorigin.link/)
+- **社区交流**：QQ 群 `784074694` · [O站（OpenOrigin）· 前沿 AI 技术开源分享论坛](https://openorigin.link/)
 
 ### 3. 免责声明（AS-IS）
 - 本项目按**「现状」（"AS IS"）**提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性及非侵权性保证。

@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
     var POLL_MS = 4000;
     var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
     var FORUM_URL = "https://openorigin.link/";
-    var QQ_GROUP = "1101555863";
+    var QQ_GROUP = "784074694";
     var ABOUT_BRAND_PREFIX = "无限N代 v";
 
     function _h(s) {
@@ -835,7 +835,7 @@ window.__ModuleLoader__.load({
           react.createElement("div", { className: "genn-meta-strip" },
             react.createElement("span", null, ABOUT_BRAND_PREFIX + curVersion),
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, "GitHub"),
-            react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, en ? "OpenOrigin" : "O站论坛"),
+            react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "genn-link" }, en ? "OpenOrigin Forum" : "O站（OpenOrigin）· 前沿 AI 技术开源分享论坛"),
             react.createElement("span", null, "QQ群 " + qq))));
     }
 
