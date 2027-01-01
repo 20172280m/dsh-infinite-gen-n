@@ -1,3 +1,18 @@
+# v3.3.3 — 修复 DSH 0.4.0-rc.2 运行期闪退、禁止启动期静默改包与防误杀官方更新进程
+
+- **根治 DSH 运行中突然闪退（`Desktop renderer exited: crashed`）**：
+  - 修复 `lib/host-patch/core.js` 在 Windows 下于 Electron 仍在运行时进程内热改名 `resources\app.asar` 的隐患（NTFS 允许对已打开的 `app.asar` 执行 `MoveFileExW`，导致渲染进程读资源瞬间原生崩溃）；改为始终交由退出后后台脚本安全切换。
+  - 修复 `lib/host-patch/desktop.js`（`ASAR_SWAP_PS1`）在执行 `Move-Item app.asar` 前未二次确认 Electron 进程全部退出的竞态，新增强制门禁：只要安装目录下仍有活跃的 DSH 进程即中止改名，绝不抽走运行中的 `app.asar`；并校验 `resources\app\lib\main.js` 完整性。
+  - 修复 `lib/host-patch/restart-watchdog.js` 先改名 `app.asar` 再杀进程的倒置顺序，改为先检查官方更新锁、彻底终止旧进程后再校验并切换 `app.asar`。
+- **禁止启动期静默自动拆包/打补丁/重启**：
+  - 修复 `index.js` 在检测到历史升级标记 `infinite-gen-n-reapply-asar` 时，启动 2.5 秒后未经用户点击即后台自动执行 `patchApplyAll` + 重启的行为；默认仅清理陈旧标记并记录诊断提示，严格等待用户主动点击「一键破甲」（如需旧行为可显式设置 `GEN4_AUTO_REAPPLY=1`）。
+  - 加固 `patchApplyAll()` 错误回滚：任一宿主补丁报错时自动回滚本次新建的 `resources\app\` 目录并取消重启，避免残留半成品目录。
+- **防止官方自动更新期间被误杀导致主程序与桌面快捷方式消失**：
+  - `ASAR_SWAP_PS1` 的 `Test-OfficialUpdateActive` 与 `Stop-HarnessInstall` 新增 NSIS/Squirrel 官方安装/卸载/更新进程识别与豁免（`unins|uninstall|setup|install|updater|elevate`），遇到官方更新立即让路且绝不终止安装/更新器进程，杜绝更新到一半被打断导致 `DeepSeek Harness.exe` 与 `.lnk` 快捷方式残留缺失。
+- 新增 `test/no-startup-asar-crash.test.mjs` 回归测试覆盖上述 4 项修复与 PowerShell 5.1 语法解析校验。
+
+---
+
 # v3.3.2 — Windows 更新器 EINVAL 修复、撤回 Tooltip 统一与状态标签隐藏开关
 
 - **合入 PR #71（`@yanyanghhu`）**：修复 Windows（Node 20.12+ / 24）插件在线更新时直接 `execFile` 调用 `pnpm.cmd` / `dsh.cmd` 触发 `spawn EINVAL` 的问题——优先解析 `node.exe + pnpm.mjs`，并对 `.cmd`/`.bat` 统一经 `cmd.exe` 安全调用，新增 Windows 回归测试。
