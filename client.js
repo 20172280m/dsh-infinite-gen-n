@@ -9,6 +9,7 @@ window.__ModuleLoader__.load({
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 
     var react = require("react");
+    var tooltip = require("@deepseek-ai/dsh-client-ui-primitives/client").Tooltip;
     var inject = ["slots"];
 
     var WORKBENCH_CSS = "[data-conversation-content]:has([data-genn-workbench]) [data-width-handle]{display:none !important}";
@@ -400,24 +401,28 @@ window.__ModuleLoader__.load({
         });
       }
 
+      // Use the host Tooltip primitive so this button matches the built-in message actions.
       return react.createElement(
-        "button",
-        {
-          type: "button",
-          className: "genn-rewind",
-          disabled: busy,
-          "data-genn-rewind": "1",
-          title: "撤回并重新编辑（Shift 撤回整轮）",
-          "aria-label": "撤回并重新编辑",
-          onClick: onRewindClick
-        },
+        tooltip,
+        { label: "撤回并重新编辑（Shift 撤回整轮）", side: "bottom", disabled: busy },
         react.createElement(
-          "svg",
-          { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" },
-          react.createElement("path", { d: "M9 14 4 9l5-5" }),
-          react.createElement("path", { d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" })
-        ),
-        msg ? react.createElement("span", { className: "genn-rewind-msg" }, msg) : null
+          "button",
+          {
+            type: "button",
+            className: "genn-rewind",
+            disabled: busy,
+            "data-genn-rewind": "1",
+            "aria-label": "撤回并重新编辑",
+            onClick: onRewindClick
+          },
+          react.createElement(
+            "svg",
+            { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" },
+            react.createElement("path", { d: "M9 14 4 9l5-5" }),
+            react.createElement("path", { d: "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" })
+          ),
+          msg ? react.createElement("span", { className: "genn-rewind-msg" }, msg) : null
+        )
       );
     }
 
