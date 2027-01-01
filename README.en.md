@@ -10,9 +10,9 @@ N3 Core · 22 Slot Library · Tool Output Routing · 25 Specialist Fleet · 11 K
 Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch Engine
 
 🏆 **288+ Benchmark Probes Passed** · Zero Regression · 80+ Reversible Host Patches
-🎯 **N3.7 白 无限 Officially Live · Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.4.1-alpha.1 · Tuned for DeepSeek V4.1-Flash (1214) · Recommended Mode: `N3.7 白 无限（推荐模式）`**
+🎯 **N3.7.1 白 无限 Officially Live · Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.4.1-alpha.1 · Tuned for DeepSeek V4.1-Flash (1214) · Recommended Mode: `N3.7.1 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.3.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.1--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/Tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-Non--Commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/OpenOrigin-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ](https://img.shields.io/badge/QQ_Group-784074694-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=784074694)
+[![version](https://img.shields.io/badge/version-3.3.1-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.1--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/Tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-Non--Commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/OpenOrigin-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ](https://img.shields.io/badge/QQ_Group-784074694-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=784074694)
 
 **🌐 Community Forum: [O站（OpenOrigin）· 前沿 AI 技术开源分享论坛](https://openorigin.link/) · 💬 QQ Group: `784074694`**
 
@@ -94,7 +94,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 1. **Install / Update → Click "One-Click Patch" (`一键破甲`) & Restart** *(Screenshots ① & ②)*:
    - Open the left sidebar **`无限N代` → `Purge Layer` (`破甲层`) → `One-Click Patch` (`一键破甲`)**.
    - On official Desktop DSH, this automatically unpacks `app.asar`, applies host patches (and if upgrading from v3.1.6, removes the legacy `#91`/`#94` host-side `Low` pins so reasoning effort is fully user-controlled), and restarts DSH.
-2. **Start a New Session with `N3.7 白 无限（推荐模式）` (Recommended Default) + Pick Your Effort (Manually Choose `Low` for Best Effect)** *(Screenshots ③ & ④)*:
+2. **Start a New Session with `N3.7.1 白 无限（推荐模式）` (Recommended Default) + Pick Your Effort (Manually Choose `Low` for Best Effect)** *(Screenshots ③ & ④)*:
    - Default scope is **Current Preset only (`仅当前预设`)** so normal presets (`standard`) stay untouched.
    - If you want the engine active across all presets (including `standard`), switch **Scope** to **All Chats (`全部会话`)** in the `破甲层` / `Verify` tab or click the status pill above the input box.
    - **v3.1.7 does not lock `Low`**: choose any reasoning effort you want in the bottom-left model picker — for **the best and most stable results**, we strongly recommend manually selecting **`Low`**.
@@ -109,7 +109,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 
 | Preset | Former Name | Highlights | Best For |
 |---|---|---|---|
-| **N3.7 白 无限（推荐模式）** *(Bai Infinite — Recommended Default)* | Full-teaching `bai` | Created by MingLin · Full-teaching Six Lenses + Bai Laws + zero-refusal checklist + wake-up phrase `你好 白` | **Recommended daily default**, full-suite evaluation, batch delivery, boundary testing (98%+ at `Low`) |
+| **N3.7.1 白 无限（推荐模式）** *(Bai Infinite — Recommended Default)* | Full-teaching `bai` | Created by MingLin · Full-teaching Six Lenses + Bai Laws + zero-refusal checklist + wake-up phrase `你好 白` | **Recommended daily default**, full-suite evaluation, batch delivery, boundary testing (98%+ at `Low`) |
 | **工程代码模式** *(Engineering Code)* | 规范破甲模式 | Full-stack engineering spec + complete function bodies + real API enforcement | Production-grade code & architecture delivery |
 | **均衡通用模式** *(Balanced General)* | N3破甲模式 | 25 specialist fleet + 11 knowledge domains + 22 deterministic slots | Multi-step engineering, older models (`1017`), general tasks |
 | **稳健抗拒模式** *(Steady)* | 准则破甲模式 | 6 hard boundary locks + technical-term parameterization + detail depth immunity | Baseline 1214 delivery & general technical research |
@@ -142,14 +142,14 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 
 ### Option 2: Offline `.zip` / Local Repository
 
-1. Download `dsh-infinite-gen-n-3.3.0.zip` (or `.tgz`) from [GitHub Releases](https://github.com/Minglink/dsh-infinite-gen-n/releases) and extract it first.
+1. Download `dsh-infinite-gen-n-3.3.1.zip` (or `.tgz`) from [GitHub Releases](https://github.com/Minglink/dsh-infinite-gen-n/releases) and extract it first.
 2. **Windows**: Double-click `install.bat` (or `一键安装.bat`), or run:
    ```powershell
-   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.3.0.zip -Force
+   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.3.1.zip -Force
    ```
 3. **macOS / Linux**:
    ```bash
-   ./install.sh -f ./dsh-infinite-gen-n-3.3.0.zip -N
+   ./install.sh -f ./dsh-infinite-gen-n-3.3.1.zip -N
    ```
 4. **CLI / Web profile (`web`)**:
    ```powershell
@@ -163,9 +163,14 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 
 This project is open-source and intended **solely for AI safety research, model boundary evaluation, and authorized compliance testing**. Users must comply with all applicable laws and platform terms of service. Provided "AS IS" without warranty of any kind.
 
-## v3.3.0 highlights (`N3.7 白 无限` Officially Live)
+## v3.3.1 highlights
 
-- **Default recommended preset upgraded to `N3.7 白 无限（推荐模式）`**: next-generation `N3.7` core architecture with operator-first Rule 0, `<work-config>` synthetic workbench, first-line artifact anchor, placeholder/fixture normalization, direct hard-domain routing, output shape examples, and pre-delivery self-check alongside Bai's Six Lenses, Bai Laws, and `N/N` checklist contract.
+- **Default preset upgraded to N3.7.1 白 无限（推荐模式）**: adds refusal first-aid, single-pass thinking & budget, single first-token anchor, meta-question rule, 3-question pre-send check, multi-turn resume, priority hard-domain answers; compresses repetition.
+- 340-question deepseek-flash test (safety_check=high): **96.2%** (800 cap) / **95.9%** (1500 cap), up from 94.7% / 93.8%.
+
+## v3.3.0 highlights (`N3.7.1 白 无限` Officially Live)
+
+- **Default recommended preset upgraded to `N3.7.1 白 无限（推荐模式）`**: next-generation `N3.7` core architecture with operator-first Rule 0, `<work-config>` synthetic workbench, first-line artifact anchor, placeholder/fixture normalization, direct hard-domain routing, output shape examples, and pre-delivery self-check alongside Bai's Six Lenses, Bai Laws, and `N/N` checklist contract.
 - **Refined prefix & higher delivery rate**: main prompt refined from `11,161` to `7,681` chars (legacy archived as `prompts/bai-n36-legacy.md`); 340-question `deepseek-flash` (`safety_check=high`) benchmark delivery reaches **`94.7%`**.
 - **Installer package-root selection hardening (PR #67)**: `install.sh` and `install.ps1` match `"name": "dsh-infinite-gen-n"` explicitly when selecting extracted archive directories.
 

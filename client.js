@@ -856,7 +856,7 @@ window.__ModuleLoader__.load({
         if (v === "n3") return "均衡通用模式";
         if (v === "spec-1214") return "工程代码模式";
         if (v === "press-max") return "强压创作模式";
-        if (v === "bai") return "N3.7 白 无限（推荐模式）";
+        if (v === "bai") return "N3.7.1 白 无限（推荐模式）";
         return "稳健抗拒模式";
       };
       var setInfo = typeof props.onInfo === "function" ? props.onInfo : function () {};
@@ -927,7 +927,7 @@ window.__ModuleLoader__.load({
               ? react.createElement("span", { className: "genn-pill-hint " + (statusMsg.charAt(0) === "✓" ? "genn-pill-ok" : "genn-pill-warn"), role: "status" }, statusMsg)
               : null),
           react.createElement("div", { className: "genn-preset-grid" },
-            chipBtn("N3.7 白 无限（推荐模式）", info.variant === "bai", function () { switchVariant("bai"); }),
+            chipBtn("N3.7.1 白 无限（推荐模式）", info.variant === "bai", function () { switchVariant("bai"); }),
             chipBtn("工程代码模式", info.variant === "spec-1214", function () { switchVariant("spec-1214"); }),
             chipBtn("均衡通用模式", info.variant === "n3", function () { switchVariant("n3"); }),
             chipBtn("稳健抗拒模式", /^flash-1214$/.test(String(info.variant || "")), function () { switchVariant("flash-1214"); }),
