@@ -270,3 +270,19 @@ test("applyUpdate falls back to releases/latest redirect + SHA256SUMS.txt when a
   assert.equal(r.applied, true);
   assert.equal(r.version, newer);
 });
+
+test("resolveBundledPnpm prefers node + pnpm.mjs over .cmd/.bat on win32 (spawn EINVAL)", { skip: process.platform !== "win32" }, async (t) => {
+  const { resolveBundledPnpm } = await import("../lib/plugin-updater.js");
+  const dir = tempHome(t);
+  const bin = path.join(dir, "bin");
+  fs.mkdirSync(path.join(bin, "node_modules", "pnpm", "bin"), { recursive: true });
+  fs.writeFileSync(path.join(bin, "node.exe"), "");
+  fs.writeFileSync(path.join(bin, "node_modules", "pnpm", "bin", "pnpm.mjs"), "// pnpm\n");
+  fs.writeFileSync(path.join(bin, "pnpm.cmd"), "@echo off\r\n");
+  const r = resolveBundledPnpm({ home: dir, env: { PATH: bin }, execPath: path.join(dir, "no-such.exe") });
+  assert.ok(r, "pnpm must resolve");
+  assert.equal(r.command.toLowerCase().endsWith("node.exe"), true);
+  assert.equal(r.command.toLowerCase().endsWith(".cmd"), false);
+  assert.equal(r.prefix.length, 1);
+  assert.equal(r.prefix[0].toLowerCase().endsWith("pnpm.mjs"), true);
+});
