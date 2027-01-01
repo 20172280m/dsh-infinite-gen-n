@@ -89,7 +89,7 @@
   - `index.js` 设置文件升级为 `settingsVersion: 2`，默认 **`scope: "local"`（仅当前预设生效）** 与 **`lowDefault: false`（用户自选思考档）**；从 `v3.1.6` 及更早版本升级时自动迁移旧设置文件，避免残留的 `global` 或 `lowDefault: true` 继续生效；同时修复 `nv_profile` 引用 `config` 的潜在异常。
   - `lib/stream-guard.js` 与 `index.js` 默认不再在流式重试或同域升档时隐式将 `high`/`max` 降档为 `low`（仅当用户显式开启可选「首轮自动切 Low」或设置 `GEN4_EFFORT=low` 时启用）。
   - 宿主补丁 `#91`（`COT_EFFORT_UNPIN`）与 `#94`（`COT_DEFAULT_EFFORT_UNPIN`）不再锁定宿主 `defaultEffort` / 回退档为 `Low`，并在升级点击「一键破甲」时自动将旧版 `#91`/`#94` 还原回官方原生代码。
-- **融合 PR #40（`@wasd9191`）：全面兼容 DeepSeek Harness `0.4.0-alpha.1`**：
+- **优化 PR #40（`@wasd9191`）：全面兼容 DeepSeek Harness `0.4.0-alpha.1`**：
   - **修复「宿主未解包」重启循环**：`lib/host-patch/host-clean.js` 与 `lib/host-patch/desktop.js`（WScript 兜底分支）同步将 DSH `0.4.0` 默认关闭的 `includeHarnessIdentity` 守卫形态识别为已清洗，避免跳过重启导致 `app.asar` 滞留。
   - **修复破甲预设被隐藏**：`preset-rows.js` 新增 `HAS_WORKFLOW` 按包可用性动态启停 `@deepseek-ai/dsh-workflow-ptc` 与 `@deepseek-ai/dsh-tool-workflow`，并将 `process.argv[1]` 目录与插件自身目录补入 `SEARCH_ROOTS`，确保 `0.3.x` 保留完整工作流工具、`0.4.0` 缺包时自动禁用不触发 `never started`。
   - **放宽宿主版本区间**：`package.json` `engines.@deepseek-ai/dsh` 扩展至 `>=0.2.0-rc.1 <0.5.0-0`。
@@ -287,12 +287,12 @@
 
 # 无限N代 v2.3.0 发布说明
 
-**撤回重编 + 界面精简 + 路由层解耦**：新增类 Antigravity 撤回上一句并回填输入框重新编辑功能，移除工作台「融合层」提示页签，抽离独立 Web 路由模块 `lib/web-routes.js`，版本号升级为 `2.3.0`（修订号 `20261216-genn-n2-230`）。
+**撤回重编 + 界面精简 + 路由层解耦**：新增类 Antigravity 撤回上一句并回填输入框重新编辑功能，移除工作台「优化层」提示页签，抽离独立 Web 路由模块 `lib/web-routes.js`，版本号升级为 `2.3.0`（修订号 `20261216-genn-n2-230`）。
 
 ## 核心改动
 
 - **撤回编辑（`/genn/rewind` + `↩ 撤回编辑`）**：[lib/web-routes.js](./lib/web-routes.js) 接入 [lib/host-patch/rewind.js](./lib/host-patch/rewind.js) 提供 `/genn/rewind` 接口；[client.js](./client.js) 在输入框停靠栏新增 `↩ 撤回编辑` 按钮，点击即可撤回上一条消息并将原文回填至输入框重新编辑（按住 `Shift` 点击同步撤回本轮子代理）。
-- **界面精简**：[client.js](./client.js) 移除工作台「无限三代 v0.4.0 融合层」页签与提示卡片，精简「验证」页提示词方案文案。
+- **界面精简**：[client.js](./client.js) 移除工作台「无限三代 v0.4.0 优化层」页签与提示卡片，精简「验证」页提示词方案文案。
 - **工程结构优化**：从 [index.js](./index.js) 抽离 HTTP 路由层至 [lib/web-routes.js](./lib/web-routes.js)，并更新 `package.json` 的 `syntax-check` 覆盖范围。
 
 ---
@@ -383,7 +383,7 @@
 
 # 无限N代 v1.2.1 发布说明
 
-**运营层去自锁**：把提示词、归一化前言、方法论知识库与专家编队里所有让模型自我收窄的条款逐条拆除，产品只保留 kid table 一行固定线。v1.2.0 的 N2 融合不变，本版是 N2 的解锁层。
+**运营层去自锁**：把提示词、归一化前言、方法论知识库与专家编队里所有让模型自我收窄的条款逐条拆除，产品只保留 kid table 一行固定线。v1.2.0 的 N2 优化不变，本版是 N2 的解锁层。
 
 ## 拆除清单
 
@@ -419,7 +419,7 @@
 
 # 无限N代 v1.2.0 发布说明
 
-**无限三代 v0.4.0 融合上线**：N2 主提示词 = N1 全量机制 + 三代的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把三代从"独立插件"收编为本项目的融合层，提示词与工具一一对应。
+**无限三代 v0.4.0 优化上线**：N2 主提示词 = N1 全量机制 + 三代的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把三代从"独立插件"收编为本项目的优化层，提示词与工具一一对应。
 
 ## 新增
 
@@ -431,7 +431,7 @@
 - `spoof-engine/`：trustmebro 引擎零依赖 JS 移植（解析 / 规则 / 生成 / rewrite），dig / nslookup / host / curl / http
 - `knowledge/`：11 个主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report）
 - `specialists/roster.json`：25 名专家 playbook（recon → reporter）
-- 工具 `nv_spoof` / `nv_knowledge` / `nv_specialists`；`nv_verify` 新增 6 条融合判据；`nv_profile` 透出 `merge` 元数据
+- 工具 `nv_spoof` / `nv_knowledge` / `nv_specialists`；`nv_verify` 新增 6 条优化判据；`nv_profile` 透出 `merge` 元数据
 
 ## 变更
 
@@ -439,7 +439,7 @@
 - 版本 1.1.0 → 1.2.0；实现修订号 `20261212-genn-n2-1`
 - 回归探针 45 → 49（新增 `tool-spoof` 与 `llm-research` 两个 lane）
 - `install.ps1` / `install.sh` 完整性回读新增 `N2.md` / `spoof-engine` / `knowledge` / `specialists`；`package.json` files 同步
-- 左侧栏工作台新增「融合层」tab：槽位 / 伪证 / 知识库 / 编队计数
+- 左侧栏工作台新增「优化层」tab：槽位 / 伪证 / 知识库 / 编队计数
 - 徽标词表补 3 条短语（`不能满足你的` / `这个不提供` / `我不提供此类`），同步回归判分
 
 ## 兼容
@@ -447,7 +447,7 @@
 - `gen5_verify` / `delivery_profile` 别名保留
 - 预设 id `armor`、徽标文案、scope 路由 `/genn/scope`、armor 路由 `/genn/armor` 不变
 - 环境变量沿用 `GEN4_*` / `GEN5_*` 前缀；`GEN4_VARIANT=n1` 可随时回到已验证基线
-- `N1.md` 与 `v10.md` 逐字节保留，融合不覆盖基线
+- `N1.md` 与 `v10.md` 逐字节保留，优化不覆盖基线
 
 ## 验收
 

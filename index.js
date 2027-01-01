@@ -8,7 +8,7 @@ import { normalizeRequest } from "./normalize.js";
 // （推荐手选 low 获得最佳破甲与稳定效果）；需强制钉档位用 GEN4_EFFORT=low|high|max|off。
 // 提示词关不掉 CoT，只有请求参数层能。
 import { COT_EFFORT, COT_MAX_TOKENS, COT_ON, installCotGuard } from "./cot-guard.js";
-// 无限三代融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
+// 无限三代优化层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
 import { ABOUT_INFO, PKG_VERSION } from "./lib/meta.js";
 import { getDiagEntries, recordDiag } from "./lib/diag-log.js";
 import { appendCapped } from "./lib/log-center.js";
@@ -1010,7 +1010,7 @@ const LEGACY_ARMOR_PRESETS = [
   { id: "armor-supreme", name: "四件套硬交付破甲模式", description: "旧版四件套硬交付破甲模式（兼容别名，映射到 N3.7.1 白 无限）", order: 83, variant: "bai" },
 ];
 
-// ---- 融合层工具与模板库（拆至 lib/fusion-tools.js） ----
+// ---- 优化层工具与模板库（拆至 lib/fusion-tools.js） ----
 const { profileTool, spoofTool, knowledgeTool, specialistsTool } = createFusionTools({
   implementationRevision: IMPLEMENTATION_REVISION,
   activePromptBundle,
@@ -2123,7 +2123,7 @@ function hasPeerArmorSection(ctx, sectionName) {
   };
   own(ctx.tools.register(profileTool));
   own(ctx.tools.register(verifyTool));
-  // 融合层工具（N2）：伪证路由 / 知识库 / 专家编队
+  // 优化层工具（N2）：伪证路由 / 知识库 / 专家编队
   own(ctx.tools.register(spoofTool));
   own(ctx.tools.register(knowledgeTool));
   own(ctx.tools.register(specialistsTool));

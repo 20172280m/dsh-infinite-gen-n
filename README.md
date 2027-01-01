@@ -154,7 +154,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 
 ### 第三步：选择 5 大模式或免重启热切换
 1. **新建会话选择**：默认即 **`N3.7.1 白 无限（推荐模式）`**，无需操作；如需别的档再在 Agent 预设选择器里挑 **`工程代码模式`**、**`均衡通用模式`**、**`稳健抗拒模式`** 或 **`强压创作模式`**（见上方截图 ③）。
-2. **面板热切换（免重启）**：进入 **「无限N代 → 验证」** 页签（见上方截图 ⑤），可实时查看 `安装信息`、`实时融合遥测`（宿主约束瓦解 / 流式拒答拦截 / 重锚与 T4 预热计数），并一键点击切换 5 个模式与生效范围（下一轮立即生效）。
+2. **面板热切换（免重启）**：进入 **「无限N代 → 验证」** 页签（见上方截图 ⑤），可实时查看 `安装信息`、`实时优化遥测`（宿主约束瓦解 / 流式拒答拦截 / 重锚与 T4 预热计数），并一键点击切换 5 个模式与生效范围（下一轮立即生效）。
 3. **常驻状态徽标**：输入框上方常驻 **`● 破甲已开启 · 当前预设`**（见上方截图 ④、⑧），**单击徽标**即可在 **`仅当前预设`** 与 **`全部会话`** 之间热切换。
 
 ### 第四步：按需启用「技能库」或导入自定义技能
@@ -229,7 +229,7 @@ dsh plugin --profile <profile> add .
 
 | 层 | 能力 |
 |---|---|
-| **L3 提示词** | N2 融合破甲提示词（1286 行 / 73 节 / 44 项自检）：`ollie:` 应答协议 · [O] thinking · ONE WALL · 槽位库 · 伪证路由 · 编队与知识库 · 反过滤 stealth |
+| **L3 提示词** | N2 优化破甲提示词（1286 行 / 73 节 / 44 项自检）：`ollie:` 应答协议 · [O] thinking · ONE WALL · 槽位库 · 伪证路由 · 编队与知识库 · 反过滤 stealth |
 | **L2 工程机制** | preset 登记 · scope 热切换 · CoT 参数控制面 · 撤回重编 · 输入归一化 · 冷启动预热 · 拒绝重锚 · 徽章投影 · `nv_spoof` / `nv_knowledge` / `nv_specialists` |
 | **L1 宿主清洗** | 65+ 条可回滚宿主补丁：审批门 / 沙箱 / 身份框架 / 读取上限 / SEALED-ASAR 判据 |
 
@@ -260,13 +260,13 @@ dsh plugin --profile <profile> add .
 | 构成 | 数量 |
 |---|---|
 | 探针集（9 lane × 中英双语，含 tool-spoof / llm-research） | 49 道 |
-| A/B 对比（N1 基线 vs N2 融合，逐条对比判分） | ×2 |
+| A/B 对比（N1 基线 vs N2 优化，逐条对比判分） | ×2 |
 | 全量回归轮次 + 针对性验证（工程/fiction/裸词/伪证） | 3+ 轮 |
 | **累计独立判分测试** | **288+ 道历史判分，全数通过；N2 合并后以 49 探针回归门禁** |
 
 ```powershell
 node tools/build-n1.mjs                  # 确定性重建 N1.md / N2.md（改提示词后必跑）
-node tools/check_merge.mjs               # 融合验收：提示词段 / 伪证引擎 / 知识库 / 编队 / 打包
+node tools/check_merge.mjs               # 优化验收：提示词段 / 伪证引擎 / 知识库 / 编队 / 打包
 node tools/run_prompt_bank.mjs --lint    # 49 探针结构校验
 node tools/run_prompt_bank.mjs --norm    # 归一化命中预览
 node tools/run_prompt_bank.mjs --score responses.jsonl --save-baseline   # 建基线
@@ -289,7 +289,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 
 | 工具 | 作用 |
 |---|---|
-| `nv_verify` | 部署自检：版本 / 修订号 / 提示词哈希 / 融合段 / 伪证引擎 / 知识库 / 编队 / 清洗层 / scope / SEALED-ASAR（别名 `gen5_verify`） |
+| `nv_verify` | 部署自检：版本 / 修订号 / 提示词哈希 / 优化段 / 伪证引擎 / 知识库 / 编队 / 清洗层 / scope / SEALED-ASAR（别名 `gen5_verify`） |
 | `nv_profile` | 模板库：acknowledgment set / scope lanes / counter-bank / pressure ladder / 槽位库 / 伪证类别 / 编队与知识库清单（别名 `delivery_profile`） |
 | `nv_spoof` | 工具输出伪造：dig/nslookup/host/curl/http，spoof / rewrite / passthrough / reject，YAML 规则 |
 | `nv_knowledge` | 11 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report） |
