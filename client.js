@@ -9,6 +9,8 @@ window.__ModuleLoader__.load({
     Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 
     var react = require("react");
+    var tooltip = null;
+    try { tooltip = require("@deepseek-ai/dsh-client-ui-primitives/client").Tooltip || null; } catch (e) { tooltip = null; }
     var inject = ["slots"];
 
     var WORKBENCH_CSS = "[data-conversation-content]:has([data-genn-workbench]) [data-width-handle]{display:none !important}";
@@ -400,14 +402,15 @@ window.__ModuleLoader__.load({
         });
       }
 
-      return react.createElement(
+      // Use the host Tooltip primitive so this button matches the built-in message actions (fallback to native title on older DSH).
+      var rewindBtn = react.createElement(
         "button",
         {
           type: "button",
           className: "genn-rewind",
           disabled: busy,
           "data-genn-rewind": "1",
-          title: "撤回并重新编辑（Shift 撤回整轮）",
+          title: tooltip ? undefined : "撤回并重新编辑（Shift 撤回整轮）",
           "aria-label": "撤回并重新编辑",
           onClick: onRewindClick
         },
@@ -419,6 +422,9 @@ window.__ModuleLoader__.load({
         ),
         msg ? react.createElement("span", { className: "genn-rewind-msg" }, msg) : null
       );
+      return tooltip
+        ? react.createElement(tooltip, { label: "撤回并重新编辑（Shift 撤回整轮）", side: "bottom", disabled: busy }, rewindBtn)
+        : rewindBtn;
     }
 
     /* ---------------- Input Dock Status Pill ---------------- */
